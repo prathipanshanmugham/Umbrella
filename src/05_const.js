@@ -21,10 +21,13 @@ Object.assign(IC, {
   invoice: '<path d="M6 3h12v18l-2.500-1.600L13 21l-2.500-1.600L8 21l-2-1.300z"/><path d="M9 8h6M9 11.500h6M9 15h3"/>',
   swap: '<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>',
   heart: '<path d="M12 20S4 15.500 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500c0 6-8 10.500-8 10.500z"/>',
+  target: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8"/>',
+  photo: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3.500-4 4.500 5"/>',
   eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
 });
 
 /* modules = what a role can be given (none / view / edit) */
+const APP_VER = '13.2';   // the same number stands in server/server.py
 const MODULES = [
   { k: 'dashboard', l: 'Home', i: 'home', g: 'Home' },
   { k: 'ceo', l: 'CEO report', i: 'report', g: 'Home' },

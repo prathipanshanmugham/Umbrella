@@ -50,6 +50,7 @@ const PAGES = [
   { k: 'recon', sp: 'money', l: 'Auto-match', i: 'swap', mod: 'recon', hint: 'Drop any file. Payments, bank, returns and GST are matched by themselves, you decide the rest' },
   { k: 'accounts', sp: 'money', l: 'Bank & cash', i: 'wallet', mod: 'finance', sec: 'accounts', f: 'p', hint: 'Balances, and every rupee in and out' },
   { k: 'gst', sp: 'money', l: 'GST & tax', i: 'invoice', mod: 'finance', sec: 'pnl', f: 'bp', hint: 'GST by state, rate and HSN, ready for your accountant' },
+  { k: 'goals', sp: 'money', l: 'Goals & budgets', i: 'target', mod: 'finance', sec: 'pnl', ab: 'costs', lock: 1, f: 'b', hint: 'What each brand should sell and what each cost may take, against today' },
   { k: 'assets', sp: 'money', l: 'Equipment', i: 'asset', mod: 'finance', sec: 'assets', hint: 'Laptops, cameras and machines, and what they are worth' },
   { k: 'close', sp: 'money', l: 'Close the month', i: 'lock', mod: 'finance', sec: 'pnl', ab: 'costs', lock: 1, hint: 'A checklist that ticks itself, then nobody can change the month by accident' },
   { k: 'reports', sp: 'money', l: 'Reports', i: 'report', mod: 'reports', f: 'bp', hint: 'Tables you can copy or download' },
@@ -78,11 +79,12 @@ const visibleSpaces = () => SPACES.filter(s => spacePages(s.k).length);
 const curSpace = () => SPACE[(PAGE[ui.view] || PAGE.dashboard).sp];
 
 /* what this device remembers */
-try { const saved = JSON.parse(localStorage.getItem('uf-erp-ui') || '{}'); ['view', 'brand', 'period', 'report', 'theme'].forEach(k => { if (typeof saved[k] === 'string') ui[k] = saved[k]; }); } catch (e) { }
-const persistUI = () => { try { localStorage.setItem('uf-erp-ui', JSON.stringify({ view: ui.view, brand: ui.brand, period: ui.period === 'custom' ? '30d' : ui.period, report: ui.report, theme: ui.theme })); } catch (e) { } };
+try { const saved = JSON.parse(localStorage.getItem('uf-erp-ui') || '{}'); ['view', 'brand', 'period', 'report', 'theme', 'noRing'].forEach(k => { if (typeof saved[k] === 'string') ui[k] = saved[k]; }); } catch (e) { }
+const persistUI = () => { try { localStorage.setItem('uf-erp-ui', JSON.stringify({ view: ui.view, brand: ui.brand, period: ui.period === 'custom' ? '30d' : ui.period, report: ui.report, theme: ui.theme, ...(ui.noRing ? { noRing: '1' } : {}) })); } catch (e) { } };
 function applyTheme() { const t = THEMES.some(x => x[0] === ui.theme) ? ui.theme : 'light'; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = dark ? '#0E1014' : '#FAF8F6'; }); }
 applyTheme();
-{ const h = (location.hash || '').slice(1); const k = OLD_PAGE[h] || h; if (PAGE[k]) ui.view = k; else ui.view = PAGE[OLD_PAGE[ui.view] || ui.view] ? (OLD_PAGE[ui.view] || ui.view) : 'dashboard'; }
+const SHARE_HASH = /^#share(-no)?$/.exec(location.hash || '');
+{ const h = SHARE_HASH ? 'recon' : (location.hash || '').slice(1); const k = OLD_PAGE[h] || h; if (/^chat:/.test(h)) { ui.view = 'chat'; ui.chatCh = decodeURIComponent(h.slice(5)); ui.chatOpen = true; } else if (PAGE[k]) ui.view = k; else ui.view = PAGE[OLD_PAGE[ui.view] || ui.view] ? (OLD_PAGE[ui.view] || ui.view) : 'dashboard'; }
 
 /* ---------- people's names and pictures ---------- */
 const PROF = {}; let profKey = '';
@@ -154,7 +156,7 @@ const badge = n => n ? `<i class="dot">${n > 99 ? '99+' : n}</i>` : '';
 function navBadges() {
   return memo('badges', () => { const b = {}; if (!SUBS.every(k => S.loaded[k])) return b; const put = (k, n) => { if (n && canPage(k)) b[k] = n; };
     put('oms', S.orders.filter(o => isLateOrder(o) && orderInScope(o)).length); put('returns', retToCheck().length + claimsDue(3).length); put('cases', S.cases.filter(c => c.status === 'open' && c.dueOn && c.dueOn <= addDays(TODAY(), 2)).length); put('stock', S.products.filter(p => inBrand(p) && (p.status || 'active') === 'active' && ['short', 'out'].includes(stockState(p).st)).length);
-    put('reviews', S.reviews.filter(r => inBrand(r) && (r.status || 'new') === 'new').length); put('support', S.tickets.filter(t => t.status === 'open').length); put('recon', lockedOK() ? mxCount() : 0); put('recurring', lockedOK() ? S.recurring.filter(r => inBrand(r) && !r.autoPost && overdueDates(r).length).length : 0); put('approvals', S.deletions.filter(r => r.status === 'pending' && (allow('approveDelete') || r.requestedBy === ME.id)).length);
+    put('reviews', S.reviews.filter(r => inBrand(r) && (r.status || 'new') === 'new').length); put('support', S.tickets.filter(t => t.status === 'open').length); put('recon', lockedOK() ? mxCount() + cnWaiting().length : 0); put('recurring', lockedOK() ? S.recurring.filter(r => inBrand(r) && !r.autoPost && overdueDates(r).length).length : 0); put('approvals', S.deletions.filter(r => r.status === 'pending' && (allow('approveDelete') || r.requestedBy === ME.id)).length);
     put('chat', chatUnreadTotal()); put('tasks', myOpenTasks().filter(t => t.due && t.due <= TODAY()).length); put('users', canManageTeam() ? waitingPeople().length : 0); put('leave', canEdit('hr') ? S.leaves.filter(l => l.status === 'pending').length : 0); put('trademarks', S.trademarks.filter(t => t.actBy && !['registered', 'dropped', 'refused'].includes(t.stage) && t.actBy <= addDays(TODAY(), 14)).length + S.renewals.filter(r => !r.done && r.dueOn && r.dueOn <= addDays(TODAY(), 7)).length); return b; });
 }
 const waitingPeople = () => S.members.filter(m => !isOwnerId(m.id) && !accessOf(m.id));

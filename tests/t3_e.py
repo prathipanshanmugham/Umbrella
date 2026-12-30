@@ -15,7 +15,7 @@ def main(br):
     # ---- unsaved typing
     q.act('new:expense', 350); q.fills({'amount': 500}); q.p.keyboard.press('Escape'); q.wait(120); ok('typing is not thrown away without asking', 'Close without saving' in q.text('#dr')); q.btn('Keep editing', '#drFoot'); ok('still there', q.E("document.querySelector('#drForm [name=amount]').value") == '500'); q.p.click('#side [data-act^="go:"], #side [data-act^="space:"]', force=True) if False else q.act('go:stock', 150); ok('also when leaving for another page', 'Close without saving' in q.text('#dr') and q.E("X.ui.view") == 'expenses'); q.btn('Discard', '#drFoot', 400); ok('then it moves on', q.E("X.ui.view") == 'stock' and not q.E("!!X.DRW.cfg"))
     # ---- learn and tour
-    q.act('go:learn', 200); L = q.E("X.LESSONS.map(l => [l.k, l.t, l.steps.length])"); ok('15 lessons', len(L) == 15, L); bad = []
+    q.act('go:learn', 200); L = q.E("X.LESSONS.map(l => [l.k, l.t, l.steps.length])"); ok('16 lessons', len(L) == 16, L); bad = []
     for k, tl, n in L:
         q.act('lesson:' + k, 80); tx = q.text()
         if tl not in tx or any(w in tx for w in ('undefined', 'NaN', '[object')): bad.append(k)
@@ -35,7 +35,7 @@ def main(br):
         for v in q.E("X.PAGES.filter(p => X.canPage(p.k)).map(p => p.k)"):
             q.act('go:' + v, 70); tx = q.text()
             if any(w in tx for w in ('undefined', 'NaN', '[object')) or len(tx) < 20: bad.append(v)
-        e = q.errs(); c = q.E("[X.allow('costs'), X.allow('salaries'), X.canPage('payroll'), X.canPage('pnl'), X.canPage('access') || X.canPage('team')]"); ok(f'as {r}: {n} pages, all fine', not bad and not e and 5 < n < 60, [bad, e]); print('      costs, salaries, payroll, profit, access:', c); q.shot('role-' + r)
+        e = q.errs(); c = q.E("[X.allow('costs'), X.allow('salaries'), X.canPage('payroll'), X.canPage('pnl'), X.canPage('access') || X.canPage('team')]"); ok(f'as {r}: {n} pages, all fine', not bad and not e and 5 < n < 70, [bad, e]); print('      costs, salaries, payroll, profit, access:', c); q.shot('role-' + r)
         if r == 'staff':
             q.act('go:catalogue', 100); tx = q.text(); ok('staff never see cost or profit', not c[0] and not c[3] and 'Margin' not in tx, tx[:300]); q.act('open:product:demo-p1', 300); ok('not on the product either', 'Cost price' not in q.text('#dr')); q.close_form(); q.act('open:order:' + q.E("X.S.orders.find(o => o.status === 'delivered').id"), 300); ok('nor on an order', 'Left for you' not in q.text('#dr')); q.btn('Request delete', '#drFoot', 100) if q.E("[...document.querySelectorAll('#drFoot button')].some(b => /Request delete/.test(b.textContent))") else None; tx = q.text('#drFoot'); ok('staff can only ask to delete', 'approve deletions' in tx, tx); q.p.fill('#delReason', 'typed twice'); q.btn('Send request', '#drFoot', 400); d = q.E("X.S.bin.find(b => b.status === 'pending' && b.reason === 'typed twice')"); ok('the request waits, the order stays', d and q.E(f"!!X.S.orders.find(o => o.id === '{d['docId']}')"), d)
         q.act('viewas:', 200)

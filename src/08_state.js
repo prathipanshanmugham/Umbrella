@@ -11,7 +11,7 @@ const OPEN_COLS = ['brands', 'trademarks', 'renewals', 'launches', 'products', '
 const LOCKED_COLS = ['costs', 'bills', 'vendorpay', 'expenses', 'recurring', 'assets', 'payouts', 'recons', 'accounts', 'acctx', 'hrpay', 'payitems', 'payroll', 'bank', 'rules', 'lockedbin'];
 const COLS = [...OPEN_COLS, ...LOCKED_COLS];
 const isLocked = c => LOCKED_COLS.includes(c);
-const SETTINGS_KEYS = ['company', 'platforms', 'pricing', 'roles', 'access', 'hr', 'docs', 'ai', 'audit', 'tax', 'auto', 'closing'];
+const SETTINGS_KEYS = ['company', 'platforms', 'pricing', 'roles', 'access', 'hr', 'docs', 'ai', 'audit', 'tax', 'auto', 'closing', 'goals'];
 const S = { settings: Object.fromEntries(SETTINGS_KEYS.map(k => [k, null])), members: [], logDays: {}, loaded: {}, ready: {} };
 COLS.forEach(k => { S[k] = []; });
 const ui = {

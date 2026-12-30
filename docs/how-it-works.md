@@ -1,6 +1,6 @@
 # Umbrella Fashion ERP: how version 13 works (30 Dec 2026)
 
-The same page runs in two places: inside Claude, and on the company's own server ([server.md](server.md)). Version 11 (24 Dec) was a full rebuild: new calculations, new storage, new menu. Version 12 adds calculators, a minimum margin and proper sizes and colours.
+The same page runs in two places: inside Claude, and on the company's own server ([server.md](server.md)). Version 11 (24 Dec) was a full rebuild: new calculations, new storage, new menu. Version 12 adds calculators, a minimum margin and proper sizes and colours. Version 13 matches files by itself, closes the month, fetches from shops and couriers, and rings on the phone.
 
 ## Auto-match (new in version 13)
 
@@ -31,6 +31,24 @@ Money → Close the month. A checklist that ticks itself (orders in, parcels ope
 
 Settings → Autopilot. Each job has a switch: book bank lines that are sure, open cases, mark returns from files, watch for refunded parcels that never come back (on from the start); mark old parcels as delivered, prepare draft purchase orders for products that run low, give late orders and unopened parcels to somebody each morning, post the daily report in the chat (off until you switch them on). Jobs run every five minutes in the page of anybody whose role may do them, one page at a time (`src/67_auto.js`), so somebody has to have the ERP open. Records get fixed ids per day, so nothing is done twice. With practice data it stays off.
 
+## Goals & budgets (new in version 13.1)
+
+Money → Goals & budgets. A monthly sales goal for each brand and a budget for each kind of cost, with other numbers for single months (a festival month). "Fill the empty ones" starts from the average of the last three full months. The page compares with today: a brand is on plan when its net sales reach the goal times the part of the month that is over; within 15% below that is yellow, less is red. "At this pace" is what the month would end with. "Still to come" are repeating bills of this month that are not booked yet. Goals also show on Profit & loss, in the CEO report, on the brand itself and, from the 8th of a month, as a hint on Today. While no brand has a goal, the one number under Settings → Company counts.
+
+## Fill a stock file (new in version 13.1)
+
+Products → Listings → Fill a stock file. Take the stock or price file of any seller panel (Excel, CSV or tab-separated text), and the ERP writes the free stock into it: SKU column, stock column and price column are found by their names and can be changed. "Offer how much" and "Always keep back" hold some pieces for other channels. Stock in an Amazon or Flipkart warehouse (FBA, FBF), with a maker or in repair is not counted, because it cannot be sent from here; the same goes for the stock that is sent to a WooCommerce shop. Only the cells that change are written again; sheets, formats, drop-downs and unknown products stay exactly as they were. SKUs match on the ERP's SKU and on "SKU there" of each marketplace.
+
+## Moving stock and the delivery challan (new in version 13.2)
+
+Stock → By place → Move stock takes many products in one go. Each move gets a challan number (DC-0001, or the marketplace's shipment number if you type one) and offers a delivery challan: three copies with from, to, GSTIN, HSN, quantity and, if wanted, value. Work orders with a maker have the same paper for materials that go out for job work; address and GSTIN come from the supplier with the same name. Above ₹50,000 with GST (₹1 lakh when both places are in Tamil Nadu) it reminds of the e-way bill, which is made on the government's site. Between two different GST numbers a tax invoice is needed instead, and the paper says so.
+
+## Files that come in by themselves, pictures and bills (own server only, new in version 13.1)
+
+Settings → Connections & AI → Fetch by itself: WooCommerce shops, Razorpay, Shiprocket, a mailbox, and a secret address for other programs. What arrives is matched like a file somebody dropped into Auto-match. On an Android phone with the ERP installed on the home screen, "Share → Umbrella ERP" does the same with any file. Details and limits: [server.md](server.md).
+
+A product can have a picture, taken with the phone or from its picture links; its sizes and colours share it, and packers see it next to the order. Bills, expenses, trademarks and people have "Attach" next to the link, for a photo or a PDF. Photos are made smaller first and stay on the server; they open only for people who are signed in.
+
 ## Brands on the public website (new in version 13)
 
 Brands → a brand → On the website: switch, heading, lettering, three colours, story, link. The website asks the ERP's server for `/api/public/brands` and shows what is switched on; the umbrella animation grows a panel for each. Only name, line, story, colours, heading and link leave the server.
@@ -45,7 +63,7 @@ Brands → a brand → On the website: switch, heading, lettering, three colours
 - **Import** reads a style code (or Shopify handle), Size, Colour, or Option 1 to 3 columns, and minimum margin. The product download has the same columns, so it can be brought back.
 - **Fixed:** in version 11, number boxes in the price checker mixed up digits while typing (corrected the same night, version 1798141185-3330).
 
-## Menu: 9 places, 59 pages
+## Menu: 9 places, 62 pages
 - **Home:** Today, Deadlines, CEO report, Daily report, Learn (15 lessons that point at the real buttons)
 - **Orders:** All orders, Orders map (states, countries, cities, channel by step), Pack & record, Returns & claims, Made to order (quotes, cut to size), Marketplace cases
 - **Products:** Products, Listings, Prices & margins, Calculators, New launches
@@ -64,7 +82,7 @@ First use: "Finish setting up" on Today. One tap adds the 15 brands. Practice da
 - Managers do not see salaries unless switched on. On the own server they receive payroll as monthly totals only.
 - Inside Claude a new person opens the page once and then waits for a role. On the own server the owner makes a login and sends a link.
 - Chat is visible to everyone with a role at database level, direct messages included. Nothing secret belongs in chat.
-- No marketplace passwords or API keys are stored. Orders and payments come in as the marketplaces' own files.
+- Inside Claude no passwords or keys are stored: orders and payments come in as the marketplaces' own files. On the own server the keys of the connections lie in the server's database only: no page can read them back, and the nightly copies leave them out.
 
 ## How the numbers are worked out
 - An order stores facts only. Tax, fees, cost and profit are worked out fresh from dated rate cards, so correcting a rate corrects every report.
@@ -100,14 +118,15 @@ On the own server: hold the label in front of the camera and filming starts by i
 Android reads barcodes itself. iPhones and computers use the ZXing library, whose Code 128 reader fails when anything dark lies left of the label; `zxFix` in `72_pack.js` repairs that.
 
 ## For whoever changes it next
-- The page is one HTML file made of 37 source files. New in 12.1: `78_server.js` and `93_server_events.js`, used only on the own server (`HOSTED`). Split it again at the `/* @file NAME */` marks inside the script. New in version 12: `11_calc.js` (the sums), `55_calc.js` (calculators), `55_prices.js` (prices page), `92_prices_events.js` (their buttons); `54_products.js` holds the sizes and colours.
+- The page is one HTML file made of 47 source files. New in 13: `13_match.js` and `63_match.js` (Auto-match), `65_close.js` (closing the month, own and owe, Tally), `67_auto.js` (Autopilot), `61_goals.js`, `57_fill.js` (stock files), `56_transfer.js` (moves and challan); for the own server `77_media.js` (pictures), `79_inbox.js` (connections), `79_push.js` (phone messages), with `erp_connect.py`, `erp_push.py` and `sw.js` on the server. New in 12.1: `78_server.js` and `93_server_events.js`, used only on the own server (`HOSTED`). Split it again at the `/* @file NAME */` marks inside the script. New in version 12: `11_calc.js` (the sums), `55_calc.js` (calculators), `55_prices.js` (prices page), `92_prices_events.js` (their buttons); `54_products.js` holds the sizes and colours.
 - A size or colour is an ordinary product row. `groupId`, `groupName` and `groupSku` tie them together; `opts` is `{Size:'M', Colour:'Black'}`, `optNames` their order, `variant` the text "M / Black". `minMargin`, `minPrice` and `minAuto` sit on the product; `minMargin` also on the brand; the company's rules are in `settings/pricing`.
 - Records are packed many to a document: `open/v1/<kind>/<pack>` and `locked/v1/<kind>/<pack>`, as `{_s:1, p, rows:{id:{…}}}`. Edits send only the changed fields; a deleted row becomes null. Settings, members and history are plain documents. Limits: 25,000 documents, 100 MB.
 - Inside Claude the database rules live with the page: send all 12 stored rules again when declaring capabilities, or the change is refused.
 - The page is stored as a complete document with its own head. If a save reports that a base style was added around it, remove that style and save again.
 - A focused box is never taken off the page while it redraws (`graft` in `40_shell.js`), so any new input on a page needs its own fixed id.
 - `KIND_OPT` (`54_products.js`) and `KIND_TAX` (`05_const.js`) hold the first option and the starting GST for each kind of product; a brand's line is used when no kind is chosen.
-- Tests: 304 hand-worked sums, browser suites for every page and form on computer and phone, every calculator typed key by key, whole flows from purchase to claim, files in and out, roles, PDFs, widths from 320 px, and labels as a camera sees them. For the server: logins and rights, news, uploads, copies, pulling the plug while writing, several people at once, breaks in the line, a new version while somebody types, and packing with a label in front of a camera. With 20,000 orders every page opened in under 0.35 s.
+- Tests: 304 hand-worked sums, browser suites for every page and form on computer and phone, every calculator typed key by key, whole flows from purchase to claim, files in and out, roles, PDFs, widths from 320 px, and labels as a camera sees them. For the server: logins and rights, news, uploads, copies, pulling the plug while writing, several people at once, breaks in the line, a new version while somebody types, packing with a label in front of a camera, connections against small fakes of WooCommerce, Razorpay, Shiprocket and a mail server, order tracking, and phone messages against a fake push service. With 20,000 orders every page opened in under 0.35 s.
 
 ## Not checked
-- Real marketplace files (the test files were made from the published layouts), a real phone camera or barcode gun, a real upload to Google Drive, a real Claude key, and Safari.
+- Real accounts at WooCommerce, Razorpay and Shiprocket, a real mailbox, a real Tally, and messages on a real phone.
+- Real marketplace and bank files (the test files were made from the published layouts), a real phone camera or barcode gun, a real upload to Google Drive, a real Claude key, and Safari.

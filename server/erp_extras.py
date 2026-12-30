@@ -32,9 +32,13 @@ def make_copy(file, folder, label='erp', keep=30):
     dst = sqlite3.connect(raw)
     try:
         src.backup(dst)
+        dst.execute('PRAGMA secure_delete=ON')
         dst.execute('DELETE FROM sessions')
         dst.execute('DELETE FROM links')
+        if dst.execute("SELECT 1 FROM sqlite_master WHERE name='connections'").fetchone():
+            dst.execute("UPDATE connections SET secret='{}', cur='{}'")        # keys of shops and banks never go into a copy
         dst.commit()
+        dst.execute('VACUUM')        # what was deleted or changed must not live on in unused corners of the file
         if dst.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
             raise RuntimeError('the copy of the database is damaged')
         dst.close()
@@ -112,7 +116,63 @@ def public_brands(store):
                      'bg': c(w.get('bg')), 'fg': c(w.get('fg')), 'ac': c(w.get('ac')), 'style': w.get('style') if w.get('style') in WEB_STYLES else 'serif',
                      'url': url if re.match(r'^https://[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#][^\s"<>]*)?$', url, re.I) else ''}))
     out.sort(key=lambda x: (x[0], x[1].lower()))
-    return {'brands': [x[2] for x in out[:500]]}
+    return {'brands': [x[2] for x in out[:500]], 'track': bool(tracking(store))}
+
+
+# ---- "Where is my order?" on the public website
+def tracking(store):
+    """The address of the website when buyers may follow their orders there, otherwise nothing."""
+    t = (store.rows('settings').get('docs') or {}).get('track')
+    return t if isinstance(t, str) and re.match(r'^https?://', t) else ''
+
+
+PLACE = {'new': 0, 'making': 0, 'packed': 1, 'transit': 2, 'delivered': 3, 'returned': 3, 'rto': 2, 'cancelled': 0}
+
+
+def track(store, limit, d, ip):
+    """Shows one order to the person who knows its number and the phone number or email it was ordered with. Nothing about money or the address."""
+    if not tracking(store):
+        raise Bad('off', 'Following an order here is not possible at the moment.')
+    clean = lambda v: re.sub(r'[^A-Z0-9]', '', str(v or '').upper())
+    no, who = clean(text_field(d, 'order', 60)), text_field(d, 'contact', 120).lower()
+    phone = re.sub(r'\D', '', who)[-10:] if '@' not in who else ''
+    if len(no) < 3 or not re.search(r'\d{2}', no):
+        raise Bad('order', 'Type the order number, as it stands in our message to you.')
+    if '@' in who and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$', who) or '@' not in who and len(phone) < 10:
+        raise Bad('contact', 'Type the full phone number, or the email, that you ordered with.')
+    if not limit.take(('track', ip), 20, 3600) or not limit.take(('track', '*'), 5000, 86400) or not limit.take(('trackno', no), 12, 3600):
+        raise Bad('wait', 'Too many tries. Please try again in an hour.')
+    digits = max(re.findall(r'\d+', no), key=len)
+    with store.lock:
+        docs = store.db.execute("SELECT id, data FROM docs WHERE col='open/v1/orders' AND data LIKE ?", ('%' + digits + '%',)).fetchall()
+    found, buyers = [], None
+    for i, text in docs:
+        x = json.loads(text)
+        for oid, o in (x.get('rows') or {}).items() if x.get('_s') else ((i, x),):
+            if not o or clean(o.get('no')) != no or o.get('status') not in PLACE or o.get('bulk') or o.get('demo'):
+                continue
+            if buyers is None:
+                buyers = store.rows('open/v1/customers')
+            c = buyers.get(o.get('customerId') or '') or {}
+            if phone and phone in [re.sub(r'\D', '', str(v or ''))[-10:] for v in (o.get('phone'), c.get('phone'))] or '@' in who and who in [str(v or '').strip().lower() for v in (o.get('email'), c.get('email'))]:
+                found.append((str(o.get('date') or ''), o))
+    if not found:
+        raise Bad('none', 'We found no order with this number and this phone number or email. Look at our message to you, or write to us below.')
+    o = max(found, key=lambda x: x[0])[1]
+    products, brands, st = store.rows('open/v1/products'), store.rows('open/v1/brands'), o['status']
+    day = lambda k: o.get(k) if re.match(r'^\d{4}-\d\d-\d\d$', str(o.get(k) or '')) else ''
+    at, items = PLACE[st], []
+    for l in (o.get('lines') or [])[:20]:
+        p = products.get(l.get('productId')) or {}
+        name = str(p.get('name') or 'Item')
+        if p.get('variant') and str(p['variant']) not in name:
+            name += ', ' + str(p['variant'])
+        items.append({'n': name[:120], 'q': l.get('pieces') or 1 if l.get('mode') == 'size' else l.get('qty') or 1})
+    dates = (day('date'), day('packedOn'), day('shippedOn'), day('deliveredOn'))
+    return {'ok': 1, 'no': str(o.get('no')), 'brand': str((brands.get(o.get('brandId')) or {}).get('name') or ''), 'status': st, 'at': at,
+            'steps': [dates[i] if i <= at else '' for i in range(4)], 'ended': day('cancelledOn') if st == 'cancelled' else day('returnedOn') if st in ('returned', 'rto') else '',
+            'by': (day('dueDate') or day('shipBy')) if st in ('new', 'making', 'packed') else '', 'items': items,
+            'courier': str(o.get('courier') or '')[:40] if at >= 2 else '', 'awb': str(o.get('awb') or '')[:40] if at >= 2 else '', 'say': str(o.get('trackSt') or '')[:60] if st == 'transit' else ''}
 
 
 def enquiry(store, limit, d, ip):

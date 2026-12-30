@@ -86,7 +86,7 @@
     clearTimeout(esT); if (es || left || !ME || choosing) return;
     if (!H2 && navigator.locks && !free) { choosing = true; const ok = await seat(0); choosing = false; if (!ok) { esT = setTimeout(() => { poll(); if (++turn % 8 === 0) ask('/api/me').then(x => { ME.people = x.people; older(x); }).catch(() => { }); listen(); }, 4000); return; } if (es || left || (document.hidden && pollT)) { hush(); return; } }
     beat = Date.now(); const e = es = new EventSource('/api/events?v=' + lastV);
-    e.onmessage = m => { if (e !== es) return; beat = Date.now(); wait = 1000; net(true); let d; try { d = JSON.parse(m.data); } catch (x) { return; } if (d.t === 'hi') { if (d.all) { lastV = d.v; again(); } else news(d.c); lastV = Math.max(lastV, d.v); older(d); } else if (d.t === 'ch') news(d.c); else if (d.t === 'me') freshPage(ME.level === 'none' ? 0 : 6000); else if (d.t === 'people') ask('/api/me').then(x => { ME.people = x.people; }).catch(() => { }); else if (d.t === 'out') { hush(); ask('/api/me').then(() => later()).catch(() => later()); } };
+    e.onmessage = m => { if (e !== es) return; beat = Date.now(); wait = 1000; net(true); let d; try { d = JSON.parse(m.data); } catch (x) { return; } if (d.t === 'hi') { if (d.all) { lastV = d.v; again(); } else news(d.c); lastV = Math.max(lastV, d.v); older(d); } else if (d.t === 'ch') news(d.c); else if (d.t === 'me') freshPage(ME.level === 'none' ? 0 : 6000); else if (d.t === 'inbox') dispatchEvent(new Event('erp-inbox')); else if (d.t === 'people') ask('/api/me').then(x => { ME.people = x.people; }).catch(() => { }); else if (d.t === 'out') { hush(); ask('/api/me').then(() => later()).catch(() => later()); } };
     e.onerror = () => { if (e !== es) return; hush(); later(); };
   }
   function hush() { if (es) { es.close(); es = null; } if (free) { free(); free = null; } }
@@ -136,6 +136,19 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 
+  /* ---------- messages while the ERP is closed ---------- */
+  const reg = async () => (await navigator.serviceWorker.getRegistration('/')) || null, subOf = async () => { const r = await reg(); return r ? r.pushManager.getSubscription() : null; }; const keyBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+  const push = Object.freeze({
+    can: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext,
+    state: async () => { const s = await subOf(); return ask('/api/push', { op: 'state', endpoint: s ? s.endpoint : '' }); },
+    on: async want => {
+      const p = await Notification.requestPermission(); if (p !== 'granted') throw bad(p === 'denied' ? 'denied_here' : 'closed_here'); await navigator.serviceWorker.register('/sw.js', { scope: '/' }); const r = await navigator.serviceWorker.ready, { key } = await ask('/api/push', { op: 'state' }); let s = await r.pushManager.getSubscription(); const k = s && s.options && s.options.applicationServerKey;
+      if (s && k && btoa(String.fromCharCode(...new Uint8Array(k))) !== btoa(String.fromCharCode(...keyBytes(key)))) { await s.unsubscribe(); s = null; } if (!s) try { s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }); } catch (e) { console.warn('push', e); throw bad('push', 'This browser could not be reached by its push service. Try again, or use another browser.'); } return ask('/api/push', { op: 'on', endpoint: s.endpoint, want });
+    },
+    off: async () => { const s = await subOf(); if (!s) return; try { await ask('/api/push', { op: 'off', endpoint: s.endpoint }, { tries: 1 }); } finally { await s.unsubscribe().catch(() => { }); } },
+    test: async () => { const s = await subOf(); return s && ask('/api/push', { op: 'test', endpoint: s.endpoint }); },
+  });
+
   /* ---------- what the page asks for ---------- */
   const start = (async () => { for (let i = 0; ; i++) { try { ME = await ask('/api/me', undefined, { tries: 0, ms: 15000 }); break; } catch (e) { await sleep(Math.min(8000, 1000 * (i + 1))); } } lastV = ME.v; clock(ME.now); listen(); if (document.hidden) seen(); return ME; })();
   const prof = id => { const p = ME.people.find(x => x.id === id); return { id, name: p ? p.name : '', avatarUrl: '', color: '', email: null, isMe: id === ME.uid, guest: false }; }; const admin = () => ME.level === 'owner' || ME.level === 'admin';
@@ -147,8 +160,8 @@
     use: async k => { await start; return k === 'sample' && !ME.ai ? null : parts[k] || null; },
     hot: Object.freeze({ data: undefined, ready: cb => { if (kept) start.then(() => { if (kept && kept.uid === ME.uid) { const d = kept.d; kept = null; cb(d); } }); }, snapshot: cb => { snaps.push(cb); } }),
     hosted: Object.freeze({
-      lib: '/lib/', get me() { return ME; }, upload, users: d => ask('/api/users', d, { tries: 0 }), host: d => ask('/api/host', d, { tries: d ? 0 : 2 }), password: (old, now) => ask('/api/password', { old, new: now }, { tries: 0 }),
-      logout: async all => { left = true; try { await ask('/api/logout', { all: !!all }, { tries: 1 }); } catch (e) { } location.replace('/login'); }, busy: fn => { pageBusy = fn; }, refresh: () => freshPage(0), people: async () => { ME.people = (await ask('/api/me')).people; },
+      lib: '/lib/', get me() { return ME; }, upload, push, users: d => ask('/api/users', d, { tries: 0 }), host: d => ask('/api/host', d, { tries: d ? 0 : 2 }), password: (old, now) => ask('/api/password', { old, new: now }, { tries: 0 }), connect: d => ask('/api/connect', d, { tries: d && d.op === 'list' ? 1 : 0 }),
+      logout: async all => { left = true; try { await Promise.race([push.off(), sleep(2500)]); } catch (e) { } try { await ask('/api/logout', { all: !!all }, { tries: 1 }); } catch (e) { } location.replace('/login'); }, busy: fn => { pageBusy = fn; }, refresh: () => freshPage(0), people: async () => { ME.people = (await ask('/api/me')).people; },
     }),
   });
 })();

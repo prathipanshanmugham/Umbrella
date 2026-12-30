@@ -28,11 +28,13 @@ from urllib.parse import parse_qs, quote, urlsplit
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import erp_extras as extras                                      # noqa: E402
-from erp_accounts import Accounts, norm_login                     # noqa: E402
+from erp_accounts import Accounts, norm_login, sha                # noqa: E402
+from erp_connect import MOST, Connect, Say, files_of            # noqa: E402
 from erp_files import PIECE, Files                                # noqa: E402
+from erp_push import Push                                         # noqa: E402
 from erp_store import Bad, Store, dumps, loads                    # noqa: E402
 
-VERSION = '13.0'
+VERSION = '13.2'
 JS, CSS_FONTS = 'text/javascript; charset=utf-8', 'https://fonts.googleapis.com'
 LIBS = ('zxing.js', 'html2canvas.js', 'jspdf.js')
 COMMON = [('X-Content-Type-Options', 'nosniff'), ('Referrer-Policy', 'same-origin'), ('X-Robots-Tag', 'noindex, nofollow'), ('Cross-Origin-Opener-Policy', 'same-origin')]
@@ -167,11 +169,18 @@ class App:
         self.files = Files(self.store, cfg.data, cfg.max_mb, cfg.min_free)
         self.ai = extras.AI(self.store, cfg.data, cfg.env)
         self.limit = extras.Limit()
+        self.connect = Connect(self.store, cfg.env, log)
+        self.push = Push(self.store, self.accounts, cfg.origin, cfg.env, log)
         self.hub = Hub(self)
-        self.store.on_change = self.hub.changes
+        self.store.on_change = self.changed
         self.store.on_access = self.access_changed
+        self.connect.on_new = lambda: self.hub.tell('{"t":"inbox"}')
         self.started = int(time.time())
         self.assets = self.load_assets()
+
+    def changed(self, changes):
+        self.hub.changes(changes)
+        self.push.look(changes)
 
     def access_changed(self):
         self.accounts.forget()
@@ -197,12 +206,13 @@ class App:
         door_csp = base + "; script-src 'self'; img-src 'self' data:"
         rights = ('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()')
         forever = 'public, max-age=31536000, immutable'
-        manifest = {'name': 'Umbrella Fashion ERP', 'short_name': 'Umbrella ERP', 'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': '#FAF8F6', 'theme_color': '#FAF8F6',
+        manifest = {'name': 'Umbrella Fashion ERP', 'short_name': 'Umbrella ERP', 'start_url': '/', 'scope': '/', 'display': 'standalone', 'share_target': {'action': '/share', 'method': 'POST', 'enctype': 'multipart/form-data', 'params': {'files': [{'name': 'file', 'accept': ['text/csv', 'text/plain', 'application/zip', 'application/json', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.csv', '.xlsx', '.xls', '.zip', '.txt', '.json']}]}}, 'background_color': '#FAF8F6', 'theme_color': '#FAF8F6',
                     'icons': [{'src': '/icon-192.png?v=2', 'sizes': '192x192', 'type': 'image/png'}, {'src': '/icon-512.png?v=2', 'sizes': '512x512', 'type': 'image/png'}, {'src': '/icon-mask.png?v=2', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
         out = {
             '/': Asset(page, 'text/html; charset=utf-8', [('Content-Security-Policy', csp), rights]),
             '/bridge.js': Asset(bridge, JS), '/door.js': Asset(door_js, JS),
             '/login': Asset(door.replace('@@V@@', self.build), 'text/html; charset=utf-8', [('Content-Security-Policy', door_csp), rights]),
+            '/sw.js': Asset(read_file('sw.js'), JS),
             '/manifest.webmanifest': Asset(json.dumps(manifest), 'application/manifest+json'),
             '/robots.txt': Asset('User-agent: *\nDisallow: /\n', 'text/plain; charset=utf-8'),
         }
@@ -225,7 +235,7 @@ class App:
         free, total = self.files.free()
         n, size = self.files.use()
         docs, text = self.store.size()
-        out = {'version': VERSION, 'build': self.build, 'since': self.started, 'free': free, 'total': total, 'room': self.files.room(), 'files': n, 'filesize': size, 'days': self.files.days(), 'docs': docs, 'text': text,
+        out = {'version': VERSION, 'build': self.build, 'since': self.started, 'free': free, 'total': total, 'room': self.files.room(), 'files': n, 'filesize': size, 'days': self.files.days(), 'docs': docs, 'text': text, 'sites': self.cfg.sites,
                'online': self.hub.online(), 'copies': [{'at': c['at'], 'size': c['size']} for c in extras.copies(self.cfg.copies) if c['name'].startswith('erp-')][:30]}
         if who.manage:
             u = self.ai.used()
@@ -427,6 +437,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(app.host(w))
         if p == '/api/events':
             return self.events(self.need(), parse_qs(u.query))
+        if re.match(r'^/api/inbox/\d{1,12}$', p):
+            w = self.need()
+            if w.level not in ('admin', 'owner'):
+                raise Bad('denied', 'Your role does not include this.')
+            return self.send(200, app.connect.body(p[11:]), 'application/octet-stream', [('Cache-Control', 'no-store'), ('Content-Security-Policy', "default-src 'none'; sandbox"), ('Content-Disposition', 'attachment')])
         if p.startswith('/files/'):
             return self.file(p[7:])
         self.send(404, 'Not found\n', 'text/plain; charset=utf-8')
@@ -522,12 +537,12 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- writing
     def site(self):
-        """Our public website may ask three things: is the ERP there (/health), which brands may I show (/api/public/brands), and take this question (/api/public/enquiry)."""
+        """Our public website may ask four things: is the ERP there (/health), which brands may I show (/api/public/brands), take this question (/api/public/enquiry), and where is this order (/api/public/track)."""
         o = (self.headers.get('Origin') or '').rstrip('/')
         return [('Access-Control-Allow-Origin', o), ('Vary', 'Origin')] if o in self.app.cfg.sites else []
 
     def cors(self):
-        h = self.site() if urlsplit(self.path).path == '/api/public/enquiry' else []
+        h = self.site() if urlsplit(self.path).path in ('/api/public/enquiry', '/api/public/track') else []
         return h + [('Access-Control-Allow-Headers', 'content-type'), ('Access-Control-Allow-Methods', 'POST'), ('Access-Control-Max-Age', '86400')] if h else []
 
     def do_OPTIONS(self):
@@ -544,6 +559,26 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('Origin') and not self.cors():
                 raise Bad('denied', 'Not from here.')
             return self.send(200, dumps(extras.enquiry(app.store, app.limit, self.body(20000), self.ip())), headers=self.cors())
+        if p == '/api/public/track':
+            if self.headers.get('Origin') and not self.cors():
+                raise Bad('denied', 'Not from here.')
+            return self.send(200, dumps(extras.track(app.store, app.limit, self.body(2000), self.ip())), headers=self.cors() + [('Cache-Control', 'no-store')])
+        if p.startswith('/api/in/'):        # other programs hand in a file with the secret address of a connection
+            cid = app.connect.by_token(p[8:]) if app.limit.take(('in', self.ip()), 240, 3600) else None
+            if not cid:
+                raise Bad('denied', 'This address is not valid.')
+            return self.answer(self.hand_in(cid, None, u.query))
+        if p == '/share':                   # a phone shares a file with the app. Browsers send no cookie with a form of another site
+            w = self.who()
+            if not w or w.level not in ('admin', 'owner'):
+                self.close_connection = True
+                return self.go('/login' if not w else '/#share-no')
+            try:
+                self.hand_in(None, w.uid, '')
+            except (Bad, Say):
+                self.close_connection = self.close_connection or self.unread
+                return self.go('/#share-no')
+            return self.go('/#share')
         # a request that only our own page can send: other sites cannot add this header, and the cookie does not travel with them
         o = self.headers.get('Origin')
         if self.headers.get('X-ERP') != '1' or (o and urlsplit(o).netloc != (self.headers.get('Host') or '')):
@@ -564,7 +599,7 @@ class Handler(BaseHTTPRequestHandler):
             res = app.files.piece(who, p[11:], int(at), self.rfile, n)
             self.unread = False
             return self.answer(res)
-        fn = {'/api/login': self.p_login, '/api/logout': self.p_logout, '/api/setup': self.p_setup, '/api/join': self.p_join, '/api/password': self.p_password, '/api/users': self.p_users, '/api/host': self.p_host, '/api/ai': self.p_ai}.get(p)
+        fn = {'/api/push': self.p_push, '/api/notices': self.p_notices, '/api/login': self.p_login, '/api/logout': self.p_logout, '/api/setup': self.p_setup, '/api/join': self.p_join, '/api/password': self.p_password, '/api/connect': self.p_connect, '/api/users': self.p_users, '/api/host': self.p_host, '/api/ai': self.p_ai}.get(p)
         if not fn:
             self.close_connection = True
             return self.send(404, 'Not found\n', 'text/plain; charset=utf-8')
@@ -609,6 +644,49 @@ class Handler(BaseHTTPRequestHandler):
         w, d = self.need(), self.body()
         self.app.accounts.change_pass(w, d.get('old'), d.get('new'), self.token(), self.ip())
         self.answer({'ok': 1})
+
+    def hand_in(self, cid, uid, query):
+        """Files that come from outside: the bare content with ?name=, or a form with files in it."""
+        raw = self.rfile.read(self.length(15 * 1024 * 1024))
+        self.unread = False
+        l = files_of(raw, self.headers.get('Content-Type') or '', parse_qs(query).get('name', [''])[0] or self.headers.get('X-File-Name') or '')
+        if not l:
+            raise Bad('file', 'Send an xlsx, xls, csv, txt, zip or json file, and its name.')
+        return {'ok': 1, 'files': sum(self.app.connect.put(cid, 'file', name, data, None, uid) for name, data in l)}
+
+    def p_connect(self):
+        w, d, c = self.need(), self.body(3 * 1024 * 1024), self.app.connect
+        op = d.get('op')
+        if w.level not in ('admin', 'owner'):
+            raise Bad('denied', 'Your role does not include this.')
+        if op == 'list':
+            return self.answer({'list': c.list(self.app.cfg.origin) if w.manage else [], 'waiting': c.waiting()})
+        if op == 'done':
+            c.done(d.get('id'), d.get('state'), d.get('note'))
+            return self.answer({'ok': 1})
+        if op == 'stock':
+            if not isinstance(d.get('items'), dict):
+                raise Bad('invalid_argument', '')
+            try:
+                return self.answer(c.push_stock(str(d.get('id') or ''), d['items']))
+            except Say as e:
+                raise Bad('say', str(e))
+        if not w.manage:
+            raise Bad('denied', 'Only the owner and people with the CEO role can do this.')
+        if op == 'save':
+            cid = c.save(d)
+            self.app.accounts.note(w.uid, 'saved the connection ' + str(d.get('kind')), self.ip())
+            return self.answer({'id': cid})
+        if op == 'delete':
+            c.drop(d.get('id'))
+            self.app.accounts.note(w.uid, 'deleted a connection', self.ip())
+            return self.answer({'ok': 1})
+        if op == 'run':
+            try:
+                return self.answer({'n': c.run(str(d.get('id') or ''))})
+            except Say as e:
+                raise Bad('say', str(e))
+        raise Bad('invalid_argument', '')
 
     def p_users(self):
         w, d, a = self.need(), self.body(), self.app.accounts
@@ -685,6 +763,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(f.finish(who, d.get('id')))
         raise Bad('invalid_argument', 'unknown step')
 
+    def p_push(self):
+        w = self.need()
+        if w.level == 'none':
+            raise Bad('denied', 'Your role does not include this.')
+        self.answer(self.app.push.ask(w, sha(self.token()), self.body()))
+
+    def p_notices(self):
+        w = self.need()
+        self.answer(self.app.push.news(w, self.body().get('endpoint')) if w.level != 'none' else {'list': []})
+
     def p_ai(self):
         w = self.need()
         d = self.body(12 * 1024 * 1024)
@@ -707,8 +795,11 @@ def serve(cfg):
     Handler.app = app
     srv = Server((cfg.host, cfg.port), Handler)
     threading.Thread(target=app.night_loop, daemon=True).start()
+    threading.Thread(target=app.connect.loop, daemon=True).start()
+    threading.Thread(target=app.push.loop, daemon=True).start()
 
     def stop(*_):
+        app.push.closing = True
         app.hub.stop()
         threading.Thread(target=srv.shutdown, daemon=True).start()
     signal.signal(signal.SIGTERM, stop)

@@ -36,6 +36,8 @@ const PLAT_WORD = [['amazon', /amazon|amzn/i], ['flipkart', /flipkart|\bfk\b/i],
 const platOfRef = v => /^\d{3}-\d{7}-\d{7}$/.test(v) ? 'amazon' : /^OD\d{10,}/i.test(v) ? 'flipkart' : /^\d{9,}_\d+$/.test(v) ? 'meesho' : '';
 /* {name, sheets | json} → {kind, how, pl, …} or {kind: ''} */
 function sniffFile(F) {
+  /* what Razorpay's own interface answers: amounts in paise, the fee with its GST inside */
+  if (F.json && Array.isArray(F.json.items) && (F.json.items[0] || {}).settlement_id) { const p = v => r2(N(v) / 100), rows = [['transaction_entity', 'entity_id', 'amount', 'fee', 'tax', 'debit', 'credit', 'order_id', 'order_receipt', 'order_notes', 'description', 'settlement_id', 'settled_at', 'settlement_utr'], ...F.json.items.map(x => [x.type, x.entity_id, p(x.amount), p(N(x.fee) - N(x.tax)), p(x.tax), p(x.debit), p(x.credit), x.order_id || '', x.order_receipt || '', x.notes && !Array.isArray(x.notes) ? JSON.stringify(x.notes) : '', x.description || '', x.settlement_id, x.settled_at, x.settlement_utr || ''].map(v => String(v ?? '')))]; F = { name: F.name, sheets: [{ name: 'Razorpay', rows }] }; }
   if (F.json) { const d = F.json.data || F.json, g = d && d.docdata ? d : d && d.data && d.data.docdata ? d.data : null; return g ? { ...F, kind: 'gst2b', how: 'json', doc: g } : { ...F, kind: '', why: 'I don’t know this JSON file.' }; }
   const shs = (F.sheets || []).filter(s => s.rows.length > 1); if (!shs.length) return { ...F, kind: '', why: 'I found no rows in this file.' };
   for (const [how, kind, pl, test] of SNIFF) for (const s of shs) { const H = findHead(s.rows, test); if (H) return { ...F, sheets: shs, kind, how, pl, sh: s, H }; }

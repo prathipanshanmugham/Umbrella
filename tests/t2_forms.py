@@ -23,7 +23,7 @@ def tabs(q, tag):
     return ok_
 def forms(q, tag, shots=False):
     kinds = q.E("Object.keys(X.EDIT)"); bad = 0
-    skip = {'group', 'variants', 'merge', 'raise', 'setmin', 'setcost', 'saveprices', 'bulkedit', 'bulkmove', 'labels', 'receive', 'jobfinish', 'payall', 'orderpay', 'ship', 'renewed', 'recpay', 'recorder', 'import', 'video', 'recon', 'bankline', 'matchrule', 'missorders', 'stockdiff', 'closemonth'}
+    skip = {'group', 'variants', 'merge', 'raise', 'setmin', 'setcost', 'saveprices', 'bulkedit', 'bulkmove', 'labels', 'receive', 'jobfinish', 'payall', 'orderpay', 'ship', 'renewed', 'recpay', 'recorder', 'import', 'video', 'recon', 'bankline', 'matchrule', 'missorders', 'stockdiff', 'closemonth', 'connection'}
     for k in kinds:
         if k in skip: continue
         q.act('new:' + k, 160); s = f'{tag}-new-{k}' if shots else None; good = look(q, f'{tag} new {k}', s); good = tabs(q, f'{tag} new {k}') and good if q.E("!!X.DRW.cfg") else good; bad += not good; q.E("(X.DRW.start = '', X.DRW.cfg && (X.DRW.cfg.onSave = null), X.ACT.drclose(), 1)"); q.wait(60)

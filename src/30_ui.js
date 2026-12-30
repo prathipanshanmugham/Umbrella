@@ -23,7 +23,7 @@ const filtOf = (g, d) => ui.filt[g] || d;
 const meter = (f, tone = '') => `<div class="meter ${tone}"><i style="width:${clamp(f * 100, 0, 100).toFixed(1)}%"></i></div>`;
 const stars = n => { n = clamp(Math.round(N(n)), 0, 5); return `<span class="stars" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(5 - n)}</span></span>`; };
 const brandTile = (b, lg) => `<span class="tile${lg ? ' lg' : ''}" style="--bc:var(--${(b && b.color) || 'c8'})">${esc(((b && b.code) || '—').slice(0, 4))}</span>`;
-const prodTile = p => { const b = brandOf(p.brandId); return `<span class="tile" style="--bc:var(--${(b && b.color) || 'c8'})">${esc(((b && b.code) || 'SKU').slice(0, 3))}</span>`; };
+const prodTile = p => { const b = brandOf(p.brandId), u = picOf(p); return `<span class="tile" style="--bc:var(--${(b && b.color) || 'c8'})">${esc(((b && b.code) || 'SKU').slice(0, 3))}${u ? `<img class="pict" src="${esc(u)}" alt="" loading="lazy">` : ''}</span>`; };
 const prodCell = p => p ? `<div class="cell-main">${prodTile(p)}<div><b>${esc(p.name)}</b><small class="mono">${esc(p.sku || '')}${showsVariant(p) ? ' · ' + esc(p.variant) : ''}</small></div></div>` : '<span class="muted">Deleted product</span>';
 const platPill = key => { const p = PL(key); return `<span class="pill nd" style="background:var(--sunken);color:var(--ink-2)"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--${p.color || 'c8'})"></span>${esc(p.name)}</span>`; };
 const delPill = (col, id) => pendingDel()[col + '/' + id] ? ' ' + pill('Delete requested', 't-warn', 1) : '';
@@ -114,6 +114,7 @@ function fld(f, v) {
   else if (t === 'swatch') input = `<div class="swatches" id="${id}">${SWATCHES.map(s => `<label style="--bc:var(--${s})"><input type="radio" name="${f.n}" data-t="str" value="${s}"${s === (val || 'c1') ? ' checked' : ''}${dis} aria-label="Colour ${s.slice(1)}"><i></i></label>`).join('')}</div>`;
   else if (t === 'money' || t === 'pct' || t === 'number') { const pre = t === 'money' ? '₹' : (f.pre || ''); const suf = t === 'pct' ? '%' : (f.suf || ''); input = `<div class="affix${pre ? ' hp' : ''}${suf ? ' hs' : ''}">${pre ? `<span class="pre">${pre}</span>` : ''}<input class="inp tnum" type="number" inputmode="decimal" id="${id}" name="${f.n}" data-t="num" value="${esc(val)}" step="${f.step || 'any'}"${f.min !== undefined ? ` min="${f.min}"` : ''} placeholder="${esc(f.ph || '')}"${req}${dis}${f.live ? ` data-in="${f.live}"` : ''}>${suf ? `<span class="suf">${suf}</span>` : ''}</div>`; }
   else input = `<input class="inp${f.mono ? ' mono' : ''}" type="${['date', 'email', 'tel', 'password'].includes(t) ? t : 'text'}" id="${id}" name="${f.n}" data-t="str" value="${esc(val)}" placeholder="${esc(f.ph || '')}"${f.max ? ` maxlength="${f.max}"` : ''}${req}${dis} autocomplete="${f.ac || 'off'}">`;
+  if (f.att && !dis) { const b = attBtn(f); if (b) input = `<div class="attr">${input}${b}</div>`; }
   const star = f.req ? ' <span class="req">*</span>' : '';
   const lab = ['check', 'multi', 'swatch'].includes(t) ? `<span class="lab">${esc(f.l)}${star}</span>` : `<label for="${id}">${esc(f.l)}${star}</label>${qa}`;
   return `<div class="fld${f.full ? ' full' : ''}" data-fld="${esc(f.n)}">${f.l ? lab : ''}${input}${f.help ? `<div class="help">${f.help}</div>` : ''}<div class="err" hidden></div></div>`;

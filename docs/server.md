@@ -68,9 +68,47 @@ A folder that was cloned while the repository was still public only needs the ne
 
 Off until the owner adds an API key under Settings → Connections & AI. The key stays in a file on the server and cannot be read in the ERP again. There is a daily limit, and three strengths with different prices.
 
+## Connections
+
+Settings → Connections & AI → Fetch by itself. Only the owner and people who manage logins can add or change one.
+
+| Connection | What it fetches | Looks every | What it needs |
+|---|---|---|---|
+| WooCommerce shop | New and changed orders of one brand's website. With a Read/Write key and the tick "send my free stock" it also writes stock back | 10 minutes | Address of the shop (https), consumer key and secret |
+| Razorpay | Every payment inside each settlement, with fee and tax | 6 hours | Key id and secret, live mode |
+| Shiprocket | Status of parcels that are on the way | 2 hours | Email and password of an API user made for this |
+| Mailbox | Excel, CSV and zip files attached to mails. Mails are only read, never changed or deleted | 15 minutes | IMAP server, address, app password |
+| Address for other programs | Whatever is sent there with POST, up to 16 MB | at once | Nothing: the ERP makes a secret address |
+
+- The server only fetches. What it gets lies in an inbox until somebody who may see Auto-match has the ERP open; that page matches it like a dropped file. Nothing is booked twice: the same order, settlement line or bank line is recognised.
+- Keys and passwords stay in the database on the server. No page, log or nightly copy contains them, so after `umbrella-erp restore` they have to be typed again.
+- A connection that fails tries again later and later (up to some hours) and shows the reason on the page.
+- It connects to public https addresses only, follows no redirects, and refuses addresses inside your own network.
+- Microsoft 365 mailboxes do not accept this kind of login. Let such a mailbox forward the reports to a Gmail address with an app password.
+- These were tested against small copies of each service, not yet against a real account.
+
+## Messages on the phone
+
+My profile (the round letter at the bottom left) → Messages on this device, or "Switch on" above the chats. Everybody sets it for each of their own devices, and chooses: messages and tasks for me, every message in the chats, new orders, questions from the website, a line at 9 in the morning with what is waiting. "Do not show the words" is for a phone that others can see.
+
+- Works in Chrome, Edge and Firefox on Android and computers. On an iPhone the ERP must be on the home screen first (Safari → Share → Add to Home Screen).
+- The push itself is empty. It wakes the phone, and the phone asks this server, with its own login, what is new. Google, Apple and Mozilla see no names and no text.
+- New orders, chats and website questions wait between 10 at night and 7 in the morning. Messages to you do not.
+- It stops by itself when somebody signs out, is paused or loses the login.
+- The server must be able to reach `fcm.googleapis.com`, `push.services.mozilla.com` and `push.apple.com` (it can, unless a firewall blocks outgoing traffic).
+- Tested with a fake push service and a real browser window, not yet with a real phone.
+
+## Pictures and papers
+
+Photos of products and bills go to the same folder as the packing videos (`files/`), but they are kept for good and are not deleted after some days. A photo is made smaller on the phone first (about 200 KB). Only signed-in people can open them.
+
 ## Questions from the website
 
 The contact form of the public website may send to `/api/public/enquiry`. Each message becomes a question under Customers → Help desk. Only the websites listed as `ERP_SITES` may do this from a browser, at most five messages an hour from one place.
+
+## Where is my order?
+
+Settings → Connections & AI → Your website → "Buyers can follow their order". It is off until you switch it on. Then the website shows "Track your order", and the WhatsApp message of an order carries the link. A buyer types the order number and the phone number of the order, and sees: received, packed, on its way, delivered, with dates, courier, tracking number, what the courier says, and the names of the items. No name, address or price leaves the server. A wrong number and a wrong phone give the same answer, and guessing stops after a few tries. Only orders with a phone number can be found, so marketplace orders usually cannot.
 
 ## For whoever changes it
 

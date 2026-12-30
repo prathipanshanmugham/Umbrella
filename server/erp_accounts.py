@@ -203,6 +203,12 @@ class Accounts:
                 self.st.db.execute('UPDATE sessions SET seen=?, ends=? WHERE h=?', (now, now + (LONG if r[3] else SHORT), h))
         return r[0]
 
+    def alive(self, h):
+        """Is this session (its fingerprint) still open?"""
+        with self.st.lock:
+            r = self.st.db.execute('SELECT ends FROM sessions WHERE h=?', (h,)).fetchone()
+        return bool(r) and r[0] > int(time.time())
+
     def end(self, token):
         with self.st.lock:
             self.st.db.execute('DELETE FROM sessions WHERE h=?', (sha(token or ''),))
