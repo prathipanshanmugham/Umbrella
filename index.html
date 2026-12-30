@@ -259,6 +259,8 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--ink)}
 .form .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .form .note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.form .note.sent{font-size:15px;color:var(--ink);font-weight:600}.form .note.bad{color:var(--red);font-weight:600}
+.fld.off{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}[hidden]{display:none!important}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:24px;width:max-content;max-width:calc(100% - 32px);text-align:center;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media (max-width:860px){.cgrid{grid-template-columns:1fr}.form .row{grid-template-columns:1fr}}
@@ -277,6 +279,8 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
         <div class="fld"><label for="f-topic">Topic</label><select id="f-topic" name="topic"><option>Customer care</option><option>Wholesale</option><option>Careers</option><option>Press</option><option>Something else</option></select></div>
       </div>
       <div class="fld"><label for="f-brand">Brand (optional)</label><select id="f-brand" name="brand"><option value="">Any / not sure</option></select></div>
+      <div class="fld" id="f-contact-box" hidden><label for="f-contact">Phone or email, for our answer</label><input id="f-contact" name="contact" autocomplete="tel" maxlength="120" placeholder="98765 43210 or name@example.com"></div>
+      <div class="fld off" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
       <div class="fld"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" placeholder="Order number, what happened, what you need…"></textarea></div>
       <div class="acts" id="enqActs"></div>
       <p class="note" id="enqNote"></p>
@@ -360,7 +364,8 @@ const CONFIG = {
   marketplaces: [
     { name: 'Amazon.in', sub: 'Umbrella Fashion storefront and listings', url: 'https://www.amazon.in/s?k=Umbrella+Fashion', color: '#232F3E', short: 'AMZ', search: 'https://www.amazon.in/s?k=' },
   ],
-  erp: 'https://claude.ai/artifact/7ZuAX72Ce4XkLAbPurDV3T',   // Employee login → the ERP (set to https://erp.yourdomain.com on the VPS)
+  erp: 'https://claude.ai/artifact/7ZuAX72Ce4XkLAbPurDV3T',   // Employee login, as long as the ERP does not answer on our own server
+  erpServer: 'https://erp.umbrellafashioncompany.com',         // once it answers, Employee login goes there and the form below sends straight to its help desk
 };
 const VERTICALS = [
   { k: 'watches', l: 'Watches', d: 'Mechanical and quartz watches with a point of view.' },
@@ -446,9 +451,14 @@ function render() {
   $('#yr').textContent = new Date().getFullYear();
   const rows = []; if (CONFIG.email) rows.push(['Email', `<a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`]); if (CONFIG.phone) rows.push(['Phone', `<a href="tel:${esc(CONFIG.phone.replace(/\s+/g, ''))}">${esc(CONFIG.phone)}</a>`]); if (CONFIG.whatsapp) rows.push(['WhatsApp', `<a href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp)}</a>`]); rows.push(['Address', esc(CONFIG.address)]); if (CONFIG.instagram || CONFIG.linkedin) rows.push(['Follow', [CONFIG.instagram && `<a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram</a>`, CONFIG.linkedin && `<a href="${esc(CONFIG.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`].filter(Boolean).join(' · ')]);
   $('#cdetails').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  const acts = []; if (CONFIG.whatsapp) acts.push(`<a class="btn red" data-send="wa" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">Send on WhatsApp</a>`); if (CONFIG.email) acts.push(`<button class="btn ${CONFIG.whatsapp ? 'ghost' : 'red'}" type="button" data-send="mail">Send by email</button>`); acts.push(`<button class="btn ghost" type="button" data-send="copy">Copy the message</button>`);
-  $('#enqActs').innerHTML = acts.join(''); $('#enqNote').textContent = CONFIG.email || CONFIG.whatsapp ? 'Your message opens in your own email or WhatsApp app — nothing is stored on this page.' : 'Copy the message and send it to us from your email or WhatsApp. Nothing is stored on this page.';
-  const erp = CONFIG.erp.replace(/#.*$/, '');
+  contact();
+}
+/* DESK: the ERP on our own server answers, so a message can go straight to its help desk */
+let DESK = false;
+function contact() {
+  const acts = []; $('#f-contact-box').hidden = !DESK; if (DESK) acts.push('<button class="btn red" type="submit" id="sendBtn">Send message</button>'); if (CONFIG.whatsapp) acts.push(`<a class="btn ${DESK ? 'ghost' : 'red'}" data-send="wa" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">Send on WhatsApp</a>`); if (CONFIG.email) acts.push(`<button class="btn ${DESK || CONFIG.whatsapp ? 'ghost' : 'red'}" type="button" data-send="mail">Send by email</button>`); if (!DESK) acts.push(`<button class="btn ghost" type="button" data-send="copy">Copy the message</button>`);
+  $('#enqActs').innerHTML = acts.join(''); $('#enqNote').className = 'note'; $('#enqNote').textContent = DESK ? 'It goes straight to our customer desk. We use your phone number or email only to answer you.' : CONFIG.email || CONFIG.whatsapp ? 'Your message opens in your own email or WhatsApp app — nothing is stored on this page.' : 'Copy the message and send it to us from your email or WhatsApp. Nothing is stored on this page.';
+  const erp = (DESK ? CONFIG.erpServer : CONFIG.erp).replace(/#.*$/, '');
   const L = (href, t, s, icon) => `<a href="${esc(href)}" target="_blank" rel="noopener"><span class="ic">${icon}</span><span><b>${t}</b><small>${s}</small></span></a>`;
   $('#staffLinks').innerHTML = L(erp, 'Open the ERP', 'Orders, stock, money, team — the whole back office', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') + L(erp + '#checkin', 'Check in / out', 'Attendance kiosk for the floor', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>') + L(erp + '#packing', 'Pack &amp; record', 'Film a parcel, let the AI check it', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>') + L(erp + '#oms', 'All orders', 'Every marketplace on one board', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3zM16 10h4l2 3v4h-6"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>');
 }
@@ -474,6 +484,13 @@ function sendEnquiry(how, e) {
   (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied. Paste it into your email or WhatsApp.')).catch(() => { const ta = $('#f-msg'); ta.focus(); ta.select(); toast('Select the text and copy it (Ctrl+C).'); });
 }
 
+async function findDesk() { try { const r = await fetch(CONFIG.erpServer + '/health', { signal: AbortSignal.timeout(8000) }); if (!r.ok || !(await r.text()).startsWith('ok ')) return; DESK = true; contact(); } catch (e) { /* the ERP is not on our own server yet, or it is having a break: everything stays as it was */ } }
+async function sendToDesk() {
+  const msg = $('#f-msg').value.trim(), c = $('#f-contact').value.trim(), note = $('#enqNote'), b = $('#sendBtn'); const say = (text, cls) => { note.textContent = text; note.className = 'note ' + cls; };
+  if (!msg) { $('#f-msg').focus(); say('Write a line or two first.', 'bad'); return; } if (!c) { $('#f-contact').focus(); say('Add a phone number or an email, so we can answer.', 'bad'); return; } b.disabled = true; b.textContent = 'Sending…';
+  try { const r = await fetch(CONFIG.erpServer + '/api/public/enquiry', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('#f-name').value, topic: $('#f-topic').value, brand: $('#f-brand').value, message: msg, website: $('#f-website').value, [c.includes('@') ? 'email' : 'phone']: c }), signal: AbortSignal.timeout(15000) }); const d = await r.json(); if (!r.ok) { say((d.err && d.err.message) || 'That did not work. Please try again.', 'bad'); return; } $('#f-msg').value = ''; say(`Thank you, we have your message.${d.no ? ` Its number is ${d.no}.` : ''}`, 'sent'); } catch (e) { say('The message did not go through. Check your internet and try again.', 'bad'); } finally { b.disabled = false; b.textContent = 'Send message'; }
+}
+
 /* ---------- wiring ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
@@ -491,13 +508,13 @@ document.addEventListener('click', e => {
   if (t.closest('.nav a')) $('#hdr').classList.remove('open');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeOv(); $('#hdr').classList.remove('open'); } });
-$('#enq').addEventListener('submit', e => { e.preventDefault(); sendEnquiry(CONFIG.whatsapp ? 'wa' : CONFIG.email ? 'mail' : 'copy'); });
+$('#enq').addEventListener('submit', e => { e.preventDefault(); if (DESK) { sendToDesk(); return; } sendEnquiry(CONFIG.whatsapp ? 'wa' : CONFIG.email ? 'mail' : 'copy'); });
 addEventListener('scroll', () => $('#hdr').classList.toggle('stuck', scrollY > 8), { passive: true });
 const SECTIONS = ['top', 'verticals', 'brands', 'house', 'buy', 'work', 'contact'];
 function route() { const h = (location.hash || '').slice(1); if (!h) return; const el = document.getElementById(h); if (el && SECTIONS.includes(h)) el.scrollIntoView({ behavior: 'smooth' }); }
 addEventListener('hashchange', route);
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { es.forEach(x => { if (x.isIntersecting) $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + x.target.id)); }); }, { rootMargin: '-40% 0px -55% 0px' }) : null;
-render(); drawCanopy(); if (io) SECTIONS.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }); setTimeout(route, 50);
+render(); drawCanopy(); findDesk(); if (io) SECTIONS.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }); setTimeout(route, 50);
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
