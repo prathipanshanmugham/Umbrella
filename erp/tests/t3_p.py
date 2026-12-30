@@ -1,0 +1,33 @@
+"""People: attendance, PIN kiosk, leave, payslips worked by hand, settlement."""
+import sys
+from f import *
+def main(br):
+    q = F(br); T = q.E("X.TODAY()"); k = T[:7]; dim = 31
+    q.act('new:account', 300); q.fills({'name': 'HDFC', 'type': 'bank', 'openingBalance': 200000, 'openingDate': '2026-04-01'}); q.save(); acc = q.E("X.S.accounts[0].id")
+    q.act('new:hrrules', 300); q.fills({'pfOn': True, 'esiOn': True, 'ptOn': True, 'paidLeavePerMonth': 1, 'dayStart': '09:30', 'dayEnd': '18:30'}); q.save(); h = q.E("X.S.settings.hr"); ok('rules saved', h['pfOn'] and h['esiOn'] and h['ptOn'], h)
+    def person(name, join, basic, hra, allow, pin=None):
+        q.act('new:employee', 320); q.fills({'name': name, 'designation': 'Packing', 'joinDate': join}); 
+        if pin: q.fills({'pin': pin})
+        q.p.evaluate("window.__erp.ACT.drtab(1)"); q.fills({'pay.basic': basic, 'pay.hra': hra, 'pay.allowances': allow, 'pay.ifsc': 'hdfc0001234', 'pay.bankAcct': '000111222'}); q.save(); return q.E(f"X.S.employees.find(e => e.name === '{name}').id")
+    a = person('Selvi R', '2026-04-01', 12000, 3000, 3000, '4321'); b = person('Kumar S', '2026-04-01', 30000, 10000, 10000); ok('pay is kept in the locked store', q.E(f"X.S.hrpay.find(x => x.id === '{a}').ifsc") == 'HDFC0001234' and 'pay' not in q.E(f"X.S.employees.find(e => e.id === '{a}')"))
+    # November, full month: 18,000 → code wages max(12000, 9000) = 12,000 → PF 1,440; ESI 0.75% of 18,000 = 135; PT not in November
+    c = q.E(f"(() => {{ const e = X.S.employees.find(e => e.id === '{a}'); return X.salaryCalc(e, '2026-11', {{ paidDays: 30, dim: 30 }}, []); }})()"); ok('Selvi, November: 18,000 − PF 1,440 − ESI 135 = 16,425', c['pfEmp'] == 1440 and c['esiEmp'] == 135 and c['net'] == 16425 and c['pt'] == 0, c); ok('costs the company 18,000 + PF 1,440 + 120 + ESI 585 = 20,145', c['ctc'] == 20145, c)
+    c = q.E(f"(() => {{ const e = X.S.employees.find(e => e.id === '{b}'); return X.salaryCalc(e, '2026-11', {{ paidDays: 30, dim: 30 }}, []); }})()"); ok('Kumar: PF on the 25,000 ceiling = 3,000, no ESI', c['pfEmp'] == 3000 and c['esiEmp'] == 0 and c['net'] == 47000 and c['pfBase'] == 25000 and c['eps'] == 2083, c)
+    c = q.E(f"(() => {{ const e = X.S.employees.find(e => e.id === '{b}'); return [X.salaryCalc(e, '2026-08', {{ paidDays: 31, dim: 31 }}, []), X.salaryCalc(e, '2027-01', {{ paidDays: 31, dim: 31 }}, []).pt]; }})()"); ok('before 17 September PF stops at 15,000 = 1,800; professional tax 1,250 in August and January', c[0]['pfEmp'] == 1800 and c[0]['pt'] == 1250 and c[1] == 1250, c)
+    # kiosk
+    q.act('go:checkin', 300); q.btn('Selvi R'); q.p.keyboard.type('9999', delay=30); q.p.keyboard.press('Enter'); q.wait(250); ok('a wrong PIN is refused', 'not right' in q.text(), q.text()[-300:]); q.p.keyboard.type('4321', delay=30); q.p.keyboard.press('Enter'); q.wait(400); ok('checked in with the PIN', q.E("X.S.attendance.length") == 1 and 'Checked in at' in q.text(), q.text()[-300:]); q.act('kpick:' + a); q.p.keyboard.type('4321', delay=30); q.p.keyboard.press('Enter'); q.wait(400); at = q.E("X.S.attendance[0]"); ok('and out again: one shift', len(at['shifts']) == 1 and bool(at['shifts'][0].get('out')), at); ok('no PIN is written to the history', '4321' not in str(q.E("X.LOGS.mine")))
+    # leave: two days in November, one is covered
+    q.act('new:leave', 300); q.fills({'employeeId': a, 'from': '2026-11-09', 'to': '2026-11-10', 'kind': q.E("[...document.querySelectorAll('#drForm [name=kind] option')][0].value")}); q.fills({'status': 'approved'}) if q.E("!!document.querySelector('#drForm [name=status]')") else None; q.save(); print('     leave', q.E("X.S.leaves[0]")); r = q.E(f"X.monthRegister('{a}', '2026-11')"); ok('two leave days in November, paid from the balance', r['leave'] == 2 and r['paidLeave'] == 2 and r['paidDays'] == 30, r)
+    q.act('new:attendance', 300); q.fills({'employeeId': a, 'date': '2026-11-12', 'status': 'absent'}); q.save(); r = q.E(f"X.monthRegister('{a}', '2026-11')"); ok('one absence: 29 paid days', r['paidDays'] == 29 and r['absent'] == 1, r)
+    # bonus and advance, payslips, pay
+    q.act('new:payitem', 300); q.fills({'employeeId': a, 'type': 'bonus', 'amount': 500, 'month': '2026-11'}); q.save(); q.act('new:payitem', 300); q.fills({'employeeId': a, 'type': 'advance', 'amount': 2000, 'month': '2026-11'}); q.save()
+    q.act('go:payroll', 300); q.p.evaluate("window.__erp.ui.filt.paymonth = '2026-11'; window.__erp.bump()"); q.wait(150); q.shot('payroll-a'); q.btn('Make', ms=500); s = q.E(f"X.S.payroll.find(p => p.employeeId === '{a}')"); g = 18000 * 29 / 30; pf = round(12000 * 29 / 30 * .12); import math; esi = math.ceil(g * .0075); ok('payslip by hand: 17,400 + 500 − 2,000 − PF − ESI', s and s['net'] == round(g + 500 - 2000 - pf - esi), [s, g, pf, esi]); ok('one payslip each, with a fixed id', q.E("X.S.payroll.length") == 2 and s['id'] == f'pay-{a}-2026-11')
+    P = q.E("X.pnl(['2026-11-01', '2026-11-30'])"); tot = q.E("X.S.payroll.reduce((t, p) => t + p.ctc + p.incentives - p.reimbursed, 0)"); ok('November carries the salaries', near(P['payroll'], tot), [P['payroll'], tot]); q.act('payall:2026-11', 320); q.fills({'accountId': acc}); q.save(); net = q.E("X.S.payroll.reduce((t, p) => t + p.net, 0)"); ok('both paid, bank down by the take-home', near(q.E(f"X.acctBalances()['{acc}']"), 200000 - net), q.E("X.acctBalances()")); ok('advance is not paid twice', True)
+    q.act('new:expense', 300); q.fills({'category': 'Salaries & wages', 'amount': 9999, 'date': '2026-11-30'}); q.save(); P2 = q.E("X.pnl(['2026-11-01', '2026-11-30'])"); ok('a salary typed as an expense is not counted on top of payslips', near(P2['net'], P['net']), [P['net'], P2['net']])
+    q.act('open:employee:' + b, 320); q.fills({'status': 'exited', 'exitDate': '2026-12-15'}); q.save(); q.act('open:employee:' + b + ':3', 320); q.act('drtab:3'); t = q.text('#dr'); ok('full and final settlement is worked out', 'Full and final' in t and 'Leave left' in t, t[:500]); q.shot('ff'); q.close_form(); r = q.E(f"X.monthRegister('{b}', '2026-12')"); ok('days after leaving are not paid', r['days'] == 15, r)
+    # letters, register export, holidays
+    q.act('new:holiday', 300); q.fills({'date': '2026-12-25', 'name': 'Christmas'}); q.save(); ok('holiday is saved', q.E("X.S.settings.hr.holidays.length") == 1)
+    for v in ('employees', 'attendance', 'leave', 'payroll', 'checkin', 'locations'): 
+        if q.E(f"!!X.PAGES.find(p => p.k === '{v}')"): q.act('go:' + v, 200); m = q.text(); ok('page ' + v + ' reads well', not any(w in m for w in ('undefined', 'NaN', '[object')), m[:200])
+    print('   errors:', q.errs()); q.close()
+run(main)

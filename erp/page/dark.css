@@ -1,0 +1,8 @@
+/* The dark colours. Written once here; build.py puts them where the system asks for dark and where somebody chose it. */
+  --bg:#0E1014; --side:#12151A; --surface:#171A20; --sunken:#20242C; --field:#111419; --ink:#F1F3F6; --ink-2:#C3C9D3; --muted:#929BA8; --line:#2B303A; --line-2:#232830;
+  --accent:#D6312A; --accent-hover:#DE3B33; --accent-ink:#FFFFFF; --accent-t:#FF8B80; --accent-soft:rgba(255,90,79,.15); --mark:#E2362E;
+  --good:#56D393; --good-soft:rgba(86,211,147,.13); --warn:#F2BC5B; --warn-soft:rgba(242,188,91,.13); --bad:#FF8A72; --bad-soft:rgba(255,138,114,.14); --bad-fill:#CF402A; --info:#86B6FF; --info-soft:rgba(134,182,255,.13);
+  --c1:#93A7BD; --c2:#F0B455; --c3:#8F9CFF; --c4:#F184B2; --c5:#A6D167; --c6:#4FC9C2; --c7:#E19E66; --c8:#B8A0F2;
+  --sp-home:#FF8078; --sp-orders:#FF9F61; --sp-products:#9AA6FF; --sp-stock:#46CDBB; --sp-brands:#E48DD2; --sp-customers:#FF92B4; --sp-money:#56D393; --sp-team:#86B6FF; --sp-settings:#AAB4C2;
+  --tile-ink:#0E1014; --tile-mix:20%; --tile-ink-mix:0%; --bc-mix:58%; --bc-soft:34%; --btn:#1F232B; --btn-line:#3A414D; --chip-on:#E9ECF1; --chip-on-ink:#12151A; --barc:#2A303A; --barc-ink:#F1F3F6; --barc-bad:#FF9C88; --barc-line:#414957;
+  --scrim:rgba(4,6,9,.66); --shadow:0 0 0 1px rgba(255,255,255,.07),0 24px 64px rgba(0,0,0,.6); --lift:0 0 0 1px rgba(255,255,255,.05),0 10px 28px rgba(0,0,0,.38); color-scheme:dark

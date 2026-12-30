@@ -1,6 +1,17 @@
-# Umbrella Fashion website
+# Umbrella Fashion Company
 
-The public website of Umbrella Fashion Company: 15 brands under one umbrella, where to buy them, an enquiry form, and the employee login in the footer.
+Two things live here:
+
+| Where | What | How the server gets a new version |
+|---|---|---|
+| this folder | The public website, https://www.umbrellafashioncompany.com | `bash /root/Umbrella/deploy.sh` |
+| [`erp`](erp) | The ERP, https://erp.umbrellafashioncompany.com | `umbrella-erp update` |
+
+The folder `erp` is a copy of the branch `erp`. Changes to the ERP are made on that branch, because the server takes its updates from there; `main` follows with every version. The two are installed and updated separately, so a change to one never touches the other.
+
+## The website
+
+15 brands under one umbrella, where to buy them, order tracking, an enquiry form, and the employee login in the footer.
 
 The page is one file, `index.html`. `share.png` is the picture shown when someone shares the link, and `icon.png` is the small icon in the browser tab. There is nothing to build.
 
