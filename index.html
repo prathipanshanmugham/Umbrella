@@ -14,11 +14,11 @@
 <meta property="og:title" content="Fifteen brands. One umbrella.">
 <meta property="og:description" content="Watches, straps, leather, footwear, apparel, sarees, kidswear, beachwear and electronics from Umbrella Fashion Company.">
 <meta property="og:url" content="https://www.umbrellafashioncompany.com/">
-<meta property="og:image" content="https://www.umbrellafashioncompany.com/share.png">
+<meta property="og:image" content="https://www.umbrellafashioncompany.com/share.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Umbrella Fashion Company", "url": "https://www.umbrellafashioncompany.com/", "logo": "https://www.umbrellafashioncompany.com/icon.png", "image": "https://www.umbrellafashioncompany.com/share.png", "address": {"@type": "PostalAddress", "addressLocality": "Coimbatore", "addressRegion": "Tamil Nadu", "addressCountry": "IN"}, "brand": [{"@type": "Brand", "name": "Madras Watch Company"}, {"@type": "Brand", "name": "Nichi"}, {"@type": "Brand", "name": "Redhand"}, {"@type": "Brand", "name": "Haur"}, {"@type": "Brand", "name": "Bling Bling Vault"}, {"@type": "Brand", "name": "Peryka"}, {"@type": "Brand", "name": "Neiien"}, {"@type": "Brand", "name": "Pagnossi"}, {"@type": "Brand", "name": "Quantasonic"}, {"@type": "Brand", "name": "Pherrano"}, {"@type": "Brand", "name": "Eruma Maadu"}, {"@type": "Brand", "name": "Shamariya"}, {"@type": "Brand", "name": "Jinghly"}, {"@type": "Brand", "name": "Mermosapien"}, {"@type": "Brand", "name": "Poosni"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Umbrella Fashion Company", "url": "https://www.umbrellafashioncompany.com/", "logo": "https://www.umbrellafashioncompany.com/icon.png", "image": "https://www.umbrellafashioncompany.com/share.png?v=2", "address": {"@type": "PostalAddress", "addressLocality": "Coimbatore", "addressRegion": "Tamil Nadu", "addressCountry": "IN"}, "brand": [{"@type": "Brand", "name": "Madras Watch Company"}, {"@type": "Brand", "name": "Nichi"}, {"@type": "Brand", "name": "Redhand"}, {"@type": "Brand", "name": "Haur"}, {"@type": "Brand", "name": "Bling Bling Vault"}, {"@type": "Brand", "name": "Peryka"}, {"@type": "Brand", "name": "Neiien"}, {"@type": "Brand", "name": "Pagnossi"}, {"@type": "Brand", "name": "Quantasonic"}, {"@type": "Brand", "name": "Pherrano"}, {"@type": "Brand", "name": "Eruma Maadu"}, {"@type": "Brand", "name": "Shamariya"}, {"@type": "Brand", "name": "Jinghly"}, {"@type": "Brand", "name": "Mermosapien"}, {"@type": "Brand", "name": "Poosni"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -84,12 +84,12 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
 .hero .facts div b{display:block;font:500 34px/1 var(--serif)}.hero .facts div span{font-size:13px;color:var(--muted)}
 .canopy{position:relative;padding-bottom:58px}
 .canopy svg{width:100%;height:auto;overflow:visible}
-.canopy .panel{cursor:pointer;transition:transform .25s cubic-bezier(.2,.7,.2,1),filter .25s;stroke:var(--paper);stroke-width:2}
-.canopy .panel.lit{filter:brightness(1.1) saturate(1.1)}
-.canopy .ribs{stroke:rgba(23,18,18,.22);stroke-width:1;fill:none;pointer-events:none}
+.canopy svg{cursor:pointer}
+.canopy .panel{fill:var(--red);stroke:var(--paper);stroke-width:3.5;transition:transform .25s cubic-bezier(.2,.7,.2,1),fill .25s}
+.canopy .panel.lit{fill:#CC1410;transform:translate(var(--dx),var(--dy))}
 .canopy .shaft{stroke:var(--ink);stroke-width:7;fill:none;stroke-linecap:round}
 .canopy .tip{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
-.canopy .lbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:13.5px;white-space:nowrap;box-shadow:0 10px 30px rgba(23,18,18,.18);display:flex;gap:10px;align-items:center;max-width:100%;transition:background .2s}
+.canopy .lbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border:0;border-radius:999px;cursor:pointer;font:400 13.5px/1.6 var(--sans);white-space:nowrap;box-shadow:0 10px 30px rgba(23,18,18,.18);display:flex;gap:10px;align-items:center;max-width:100%;transition:background .2s}
 .canopy .lbl i{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
 .canopy .lbl small{color:#CFC4BA}
 .canopy .lbl.idle{background:transparent;color:var(--muted);box-shadow:none;font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
@@ -105,7 +105,7 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
       <div class="acts"><a class="btn red" href="#brands">Meet the brands</a><a class="btn ghost" href="#house">How the house works</a></div>
       <div class="facts" aria-label="At a glance"><div><b>15</b><span>brands</span></div><div><b>8</b><span>verticals</span></div><div><b>1</b><span>shared backbone</span></div><div><b>IN</b><span>designed &amp; run in Tamil Nadu</span></div></div>
     </div>
-    <div class="canopy" id="canopy" aria-label="The brands as the panels of an umbrella. Choose a panel to open the brand."></div>
+    <div class="canopy" id="canopy"></div>
   </div>
 </section>
 
@@ -410,30 +410,25 @@ const SIG = {
   electronics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg>',
 };
 
-/* ---------- the umbrella: fifteen panels, one handle ---------- */
+/* ---------- the umbrella: ten panels in the red of the logo, one handle. It leafs through all the brands ---------- */
 function drawCanopy() {
-  const W = 640, cx = 320, cy = 318, R = 286, n = BRANDS.length, a0 = Math.PI, span = Math.PI / n;
-  const pt = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-  let panels = '', ribs = '';
-  BRANDS.forEach((b, i) => {
-    const a1 = a0 + i * span, a2 = a1 + span, am = (a1 + a2) / 2;
-    const [x1, y1] = pt(a1, R), [x2, y2] = pt(a2, R), [qx, qy] = pt(am, R - 34);
-    panels += `<path class="panel" data-id="${b.id}" d="M${cx} ${cy} L${x1.toFixed(1)} ${y1.toFixed(1)} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${b.bg}" style="--dx:${(Math.cos(am) * 7).toFixed(2)}px;--dy:${(Math.sin(am) * 7).toFixed(2)}px" tabindex="0" role="button" aria-label="${esc(b.name)} — ${esc(vOf(b.v).l)}"><title>${esc(b.name)}</title></path>`;
-    ribs += `M${cx} ${cy} L${x1.toFixed(1)} ${y1.toFixed(1)} `;
-  });
-  ribs += `M${cx} ${cy} L${(cx + R).toFixed(1)} ${cy}`;
-  $('#canopy').innerHTML = `<svg viewBox="0 0 ${W} 418" aria-hidden="false"><g id="panels">${panels}</g><path class="ribs" d="${ribs}"/><circle cx="${cx}" cy="${cy}" r="7" fill="#171212"/><circle cx="${cx}" cy="${cy - R - 4}" r="5" fill="#171212"/><path class="shaft" d="M${cx} ${cy} V382 a26 26 0 0 0 52 0 v-10"/></svg><div class="lbl idle" id="clbl"><i></i><span>One handle · fifteen panels</span><small></small></div>`;
-  const lbl = $('#clbl'); let timer = null, idle = 0;
-  const lit = id => { $$('.panel').forEach(p => { const on = p.dataset.id === id; p.classList.toggle('lit', on); p.style.transform = on ? `translate(var(--dx),var(--dy))` : ''; }); const b = BRANDS.find(x => x.id === id); if (b) { lbl.classList.remove('idle'); lbl.querySelector('i').style.background = b.ac; lbl.querySelector('span').textContent = b.name; lbl.querySelector('small').textContent = vOf(b.v).l; } else { lbl.classList.add('idle'); lbl.querySelector('span').textContent = 'One handle · fifteen panels'; lbl.querySelector('small').textContent = ''; } };
-  const canopy = $('#canopy');
-  canopy.addEventListener('pointerover', e => { const p = e.target.closest('.panel'); if (p) { clearInterval(timer); timer = null; lit(p.dataset.id); } });
-  canopy.addEventListener('pointerleave', () => { lit(null); startIdle(); });
-  canopy.addEventListener('focusin', e => { const p = e.target.closest('.panel'); if (p) lit(p.dataset.id); });
-  canopy.addEventListener('click', e => { const p = e.target.closest('.panel'); if (p) openBrand(p.dataset.id); });
-  canopy.addEventListener('keydown', e => { const p = e.target.closest('.panel'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBrand(p.dataset.id); } });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function startIdle() { if (reduce || timer) return; timer = setInterval(() => { if (document.hidden) return; idle = (idle + 1) % BRANDS.length; lit(BRANDS[idle].id); }, 2600); }
-  startIdle();
+  const cx = 320, cy = 318, R = 286, n = 10, step = Math.PI / n, REST = 'One handle · fifteen brands';
+  const pt = (a, r) => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+  const panels = Array.from({ length: n }, (_, i) => { const a = Math.PI + i * step, m = a + step / 2; return `<path class="panel" data-i="${i}" d="M${cx} ${cy} L${pt(a, R)} Q${pt(m, R - 54)} ${pt(a + step, R)} Z" style="--dx:${(Math.cos(m) * 7).toFixed(2)}px;--dy:${(Math.sin(m) * 7).toFixed(2)}px"/>`; }).join('');
+  const box = $('#canopy'); box.innerHTML = `<svg viewBox="0 0 640 418" aria-hidden="true">${panels}<circle cx="${cx}" cy="${cy}" r="7" fill="#171212"/><circle cx="${cx}" cy="${cy - R - 3}" r="5" fill="#171212"/><path class="shaft" d="M${cx} ${cy} V382 a26 26 0 0 0 52 0 v-10"/></svg><button type="button" class="lbl idle" id="clbl"><i></i><span>${REST}</span><small></small></button>`;
+  const lbl = $('#clbl'), all = $$('.panel'); let brand = -1, panel = -1, timer = null;
+  const say = (t, s, dot) => { lbl.classList.toggle('idle', !dot); lbl.querySelector('i').style.background = dot || ''; lbl.querySelector('span').textContent = t; lbl.querySelector('small').textContent = s; };
+  const show = (i, by = 1) => { panel = i; brand = (brand + by + BRANDS.length) % BRANDS.length; const b = BRANDS[brand]; all.forEach((p, k) => p.classList.toggle('lit', k === i)); say(b.name, vOf(b.v).l, b.ac); };
+  const rest = () => { panel = -1; all.forEach(p => p.classList.remove('lit')); say(REST, '', ''); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const play = () => { if (!timer && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.hidden) show((panel + 1) % n); }, 2600); };
+  const open = () => { if (panel < 0) location.hash = '#brands'; else openBrand(BRANDS[brand].id); };
+  box.addEventListener('pointerover', e => { const p = e.target.closest('.panel'); if (e.pointerType === 'touch') return; stop(); if (p && +p.dataset.i !== panel) show(+p.dataset.i); });      // every panel the mouse comes to shows the next brand
+  box.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !lbl.matches(':focus-visible')) { rest(); play(); } });
+  box.addEventListener('click', open);      // opens the brand that is shown
+  lbl.addEventListener('focus', () => { if (lbl.matches(':focus-visible')) { stop(); if (panel < 0) show(0); } }); lbl.addEventListener('blur', () => { rest(); play(); });
+  lbl.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); show((panel + by + n) % n, by); } });
+  play();
 }
 
 /* ---------- verticals, brands, footer, stores ---------- */
