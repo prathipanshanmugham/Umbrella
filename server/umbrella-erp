@@ -1,0 +1,42 @@
+#!/bin/bash
+# umbrella-erp: looks after the ERP on this server. Installed by install.sh as /usr/local/bin/umbrella-erp
+#   umbrella-erp status            how it is doing
+#   umbrella-erp update            fetch and start the newest version; goes back by itself if that one does not start
+#   umbrella-erp setup-link        link for the owner's first login
+#   umbrella-erp reset [login]     link for a new password (without a name: the owner's)
+#   umbrella-erp backup            copy of the database now (it is also made every night)
+#   umbrella-erp restore FILE      put a copy back
+#   umbrella-erp logs              the last messages
+#   umbrella-erp restart
+set -euo pipefail
+NAME=umbrella-erp APP=/opt/umbrella-erp ENVF=/etc/umbrella-erp.env
+[ "$(id -u)" = 0 ] || { echo "Please run this as root (sudo umbrella-erp ...)."; exit 1; }
+set -a; . "$ENVF"; set +a
+erp() { (cd "$ERP_DATA" && runuser -u $NAME -- python3 -B "$APP/server/server.py" "$@"); }
+healthy() { for _ in $(seq 40); do if [ "$(python3 -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:$ERP_PORT/health', timeout=4).read(2).decode())" 2>/dev/null)" = ok ]; then return 0; fi; sleep 0.4; done; return 1; }
+case "${1:-help}" in
+  status)
+    printf 'Service      %s\n' "$(systemctl is-active $NAME || true)"; erp status ;;
+  setup-link|backup) erp "$1" ;;
+  reset) erp reset ${2:+"$2"} ;;
+  logs) journalctl -u $NAME -n "${2:-60}" --no-pager ;;
+  restart) systemctl restart $NAME; healthy && echo "It is running." ;;
+  restore)
+    [ -f "${2:-}" ] || { echo "Which file? These copies exist:"; ls -1t "$ERP_DATA/backups"; exit 1; }
+    tmp=$(mktemp "$ERP_DATA/restore-XXXXXX"); case "$2" in *.gz) mv "$tmp" "$tmp.gz"; tmp=$tmp.gz ;; esac
+    cat "$2" > "$tmp"; chown $NAME:$NAME "$tmp"
+    systemctl stop $NAME; done_=0; erp restore "$tmp" || done_=1; rm -f "$tmp"; systemctl start $NAME
+    healthy && echo "The ERP is running. Everybody signs in again."; exit $done_ ;;
+  update)
+    cd "$APP"; old=$(git rev-parse HEAD); branch=$(git rev-parse --abbrev-ref HEAD)
+    git fetch --quiet origin "$branch"; new=$(git rev-parse "origin/$branch")
+    if [ "$old" = "$new" ]; then echo "You have the newest version."; exit 0; fi
+    echo "Copy of the database: $(erp backup before-update)"
+    git reset --quiet --hard "$new"
+    if ERP_DATA=/tmp python3 -B server/server.py check && install -m 755 server/umbrella-erp /usr/local/bin/umbrella-erp && systemctl restart $NAME && healthy; then
+      echo "Updated to $(git log -1 --format='%h %s')"
+    else
+      echo "The new version did not start. Going back to the old one."; git reset --quiet --hard "$old"; install -m 755 server/umbrella-erp /usr/local/bin/umbrella-erp; systemctl restart $NAME; healthy && echo "The old version is running again."; exit 1
+    fi ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,3\}//' ;;
+esac

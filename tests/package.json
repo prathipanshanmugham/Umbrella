@@ -1,0 +1,10 @@
+{
+  "name": "umbrella-fashion-erp-tests",
+  "private": true,
+  "description": "The three libraries the page loads from the web, kept beside the tests so they run without internet",
+  "devDependencies": {
+    "@zxing/library": "0.21.3",
+    "html2canvas": "1.4.1",
+    "jspdf": "2.5.1"
+  }
+}

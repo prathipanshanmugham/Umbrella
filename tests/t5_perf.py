@@ -1,0 +1,14 @@
+"""A busy year: 20,000 orders. How long does each page take, and how big is the database?"""
+import sys
+from f import *
+def main(br):
+    q = F(br); q.act('demoload', 1500)
+    q.X("""const T = X.TODAY(), ps = X.S.products.filter(p => !p.bundle && p.sellingPrice), chs = ['amazon', 'flipkart', 'meesho', 'website'], list = []; const st = ['Tamil Nadu', 'Karnataka', 'Kerala', 'Delhi', 'Maharashtra'];
+      for (let i = 0; i < 18500; i++) { const d = X.addDays(T, -Math.floor(i / 52)), p = ps[i % ps.length], ch = chs[i % 4], s = i < 150 ? 'new' : i < 700 ? 'transit' : i % 13 === 0 ? 'returned' : 'delivered'; list.push({ op: 'set', col: 'orders', id: 'big' + i, data: { no: 'BIG-' + i, channel: ch, date: d, status: s, pay: i % 3 ? 'prepaid' : 'cod', lines: [{ productId: p.id, mode: 'qty', qty: 1 + (i % 9 === 0), price: p.sellingPrice, note: '' }], gstIncluded: true, city: 'City', state: st[i % 5], country: 'India', brandId: p.brandId, awb: '1' + (1e9 + i), courier: 'Delhivery', customerName: 'Buyer ' + i, ...(s === 'new' ? {} : { shippedOn: d, deliveredOn: X.addDays(d, 3), ...(s === 'returned' ? { returnedOn: X.addDays(d, 8) } : {}) }) } }); }
+      window.__t0 = performance.now(); await X.dbBatch(list); window.__t1 = performance.now();""", 3000)
+    print('     orders', q.E("X.S.orders.length"), 'write', round(q.p.evaluate("window.__t1 - window.__t0")), 'ms; storage', q.E("(() => { const u = X.storageUse(); return [u.docs, Math.round(u.bytes / 1e5) / 10 + ' MB', u.pct]; })()")); print('     big docs', q.E("Math.max(...['orders'].flatMap(c => [...X.PACKS[c].values()].map(p => JSON.stringify(p.data).length)))")); slow = []
+    for v in ('dashboard', 'oms', 'returns', 'catalogue', 'stock', 'plan', 'brands', 'customers', 'd2c', 'pnl', 'sales', 'payouts', 'gst', 'reports', 'ceo', 'daily', 'deadlines', 'tasks', 'attendance', 'backup'):
+        t = q.p.evaluate("v => { const X = window.__erp; X.touch(); const a = performance.now(); X.ui.view = v; X.render(); return performance.now() - a; }", v); t2 = q.p.evaluate("v => { const X = window.__erp; const a = performance.now(); X.render(); return performance.now() - a; }", v); print(f'      {v}: first {t:.0f} ms, again {t2:.0f} ms'); 
+        if t > 1500: slow.append([v, round(t)])
+    ok('every page draws within 1.5 seconds with 20,000 orders', not slow, slow); t = q.p.evaluate("async () => { const X = window.__erp; const a = performance.now(); await X.setStatus(['big3'], 'packed'); await new Promise(r => setTimeout(r)); return performance.now() - a; }"); print('     one change', round(t), 'ms'); q.act('go:oms', 600); t = q.p.evaluate("async () => { const X = window.__erp; const i = document.querySelector('#q-oms'); const a = performance.now(); i.value = 'BIG-155'; i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 200)); return performance.now() - a; }"); print('     search', round(t), 'ms'); print('   errors', q.errs())
+run(main)

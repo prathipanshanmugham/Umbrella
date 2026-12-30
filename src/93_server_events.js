@@ -1,0 +1,7 @@
+/* taps that exist only on the company's own server */
+if (HOSTED) Object.assign(ACT, {
+  srvload() { SRV.at = 0; srvLoad(); }, linkcopy() { copyText(SRV.msg || '', 'Copied. Paste it into a message.'); }, devices() { closeSheet(); setTimeout(devicesSheet, 200); }, logout(all) { closeSheet(); leaveForm(() => { guarded(async () => { await flushLog(); await HOST.logout(all === 'all'); }); }); },
+  loginlink(id) { guarded(async () => { let r; try { r = await HOST.users({ op: 'link', id }); } catch (e) { if (srvSay(e)) return; throw e; } const l = loginOf(id) || {}; DRW.start = formPrint(); closeDrawer(); addLog('permission', 'users', `New sign-in link for ${personName(id)}`); SRV.at = 0; srvLoad(); setTimeout(() => linkSheet(personName(id), l.login || '', r.link), 260); }); },
+  aikeyoff() { guarded(async () => { await HOST.host({ op: 'aikey', key: '' }); addLog('settings', 'connections', 'Took the AI key out'); DRW.start = formPrint(); closeDrawer(); toast('Claude is switched off'); setTimeout(() => HOST.refresh(), 900); }); }, srvcopy() { guarded(async () => { toast('Making a copy…'); try { SRV.host = await HOST.host({ op: 'copy' }); toast('The copy is made'); } catch (e) { toast(srvErr(e), 'bad'); } bump(); }); },
+});
+if (HOSTED) CH.vidkeep = (v, el) => { const x = S.videos.find(y => y.id === el.dataset.key), on = el.checked; if (!x || !canEdit('packing')) return; guarded(async () => { await patchDoc('videos', x.id, { keep: on }); toast(on ? 'This video stays' : 'It is deleted when it is old enough'); }); };

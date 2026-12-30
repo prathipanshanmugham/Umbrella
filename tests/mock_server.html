@@ -1,0 +1,31 @@
+<!doctype html><title>server</title><script>
+/* A stand-in for the artifact database, following the 0.2.67 contract: levels, rules, {self} subtrees, limits, latency, leases */
+const LV = { view: 0, interact: 1, admin: 2, owner: 3 };
+const SRV = { docs: new Map(), ver: 0, leases: new Map(), rules: [], lat: [4, 26], fail: [], stats: { reads: 0, writes: 0, rejected: [], overlap: 0, maxBytes: 0, subs: {} }, fly: new Map(), log: [] };
+const bc = new BroadcastChannel('fakeclaude'); const clone = o => JSON.parse(JSON.stringify(o)); const isO = x => x && typeof x === 'object' && !Array.isArray(x);
+const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = isO(b[k]) && isO(a[k]) ? merge(a[k], b[k]) : b[k]; return o; };
+const depth = o => isO(o) || Array.isArray(o) ? 1 + Math.max(0, ...Object.values(o).map(depth)) : 0;
+function okPath(p, even) { const s = p.split('/'); if ((s.length % 2 === 0) !== even || s.length > 16 || p.length > 1000) return false; return s.every(x => x && x !== '.' && x !== '..' && x.length <= 200 && /^[A-Za-z0-9_\-.~:@+]+$/.test(x)); }
+/* deepest matching rule wins; a level left out is inherited; a sibling under a {self} prefix is closed unless the prefix has its own rule */
+function need(path, uid) {
+  const segs = path.split('/'); const lv = { read: 'view', write: 'interact' }; let closed = false; const R = SRV.rules.map(r => ({ ...r, s: r.path ? r.path.split('/') : [] })).sort((a, b) => a.s.length - b.s.length);
+  for (const r of R) { const self = r.s[r.s.length - 1] === '{self}'; const pre = self ? r.s.slice(0, -1) : r.s; if (pre.length > segs.length || !pre.every((x, i) => x === segs[i])) continue; if (self) { if (segs.length < r.s.length) continue; if (segs[r.s.length - 1] !== uid) { if (!SRV.rules.some(x => x.path === pre.join('/'))) closed = true; continue; } } if (r.read) lv.read = r.read; if (r.write) lv.write = r.write; }
+  if (segs[0] === 'data' && segs[1] === 'users' && segs[2] !== uid) closed = true; return { ...lv, closed };
+}
+const may = (path, uid, lvl, act) => { const n = need(path, uid); return !n.closed && LV[lvl] >= LV[n[act]]; };
+const bad = (code, message) => ({ code, message });
+const list = (col, uid, lvl) => { const pre = col + '/', out = []; for (const [p, d] of SRV.docs) if (p.startsWith(pre) && !p.slice(pre.length).includes('/') && may(p, uid, lvl, 'read')) out.push({ id: p.slice(pre.length), v: d.v, data: d.data }); return out.sort((a, b) => a.id < b.id ? -1 : 1); };
+const cmp = (a, op, b) => op === '==' ? a === b : op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : op === '>=' ? a >= b : op === '!=' ? a !== b : op === 'in' ? b.includes(a) : false;
+function run(m) {
+  const { uid, lvl, op, a } = m; const f = SRV.fail.find(x => x.op === op && x.n > 0 && (!x.path || a.path.includes(x.path)) && (!x.uid || x.uid === uid)); if (f) { f.n--; throw bad(f.code, 'made to fail'); }
+  if (op === 'list') { if (!okPath(a.path, false)) throw bad('invalid_argument', 'bad collection path ' + a.path); SRV.stats.reads++; let r = list(a.path, uid, lvl); for (const [k, o, v] of a.w || []) r = r.filter(x => cmp(x.data[k], o, v)); if (a.o) r.sort((x, y) => (x.data[a.o[0]] > y.data[a.o[0]] ? 1 : -1) * (a.o[1] === 'desc' ? -1 : 1)); return a.l ? r.slice(0, a.l) : r; }
+  if (!okPath(a.path, true)) throw bad('invalid_argument', 'bad document path ' + a.path); const cur = SRV.docs.get(a.path);
+  if (op === 'get') { SRV.stats.reads++; return cur && may(a.path, uid, lvl, 'read') ? { v: cur.v, data: cur.data } : null; }
+  if (!may(a.path, uid, lvl, 'write')) { SRV.stats.rejected.push([uid, op, a.path]); throw bad('invalid_argument', 'not allowed'); }
+  if (op === 'acquire') { const l = SRV.leases.get(a.path), now = Date.now(); if (l && l.h !== a.holder && l.t > now) return { acquired: false, expiresAt: new Date(l.t).toISOString() }; const t = now + Math.max(1000, Math.min(600000, a.ttlMs || 30000)); SRV.leases.set(a.path, { h: a.holder, t }); if (a.data) put(a.path, merge(cur ? cur.data : {}, a.data)); return { acquired: true, version: SRV.ver, expiresAt: new Date(t).toISOString(), holder: a.holder }; }
+  SRV.stats.writes++; if (op === 'delete') { if (cur) { SRV.docs.delete(a.path); bc.postMessage({ changed: a.path }); } return { v: ++SRV.ver, data: null }; }
+  if (!isO(a.data)) throw bad('invalid_argument', 'body must be an object'); if (op === 'update' && !cur) throw bad('invalid_argument', 'no such document'); const next = op === 'set' ? a.data : merge(cur.data, a.data); const size = new TextEncoder().encode(JSON.stringify(next)).length; SRV.stats.maxBytes = Math.max(SRV.stats.maxBytes, size); if (size > 262144) throw bad('invalid_argument', 'over 256 KiB'); if (depth(next) > 32) throw bad('invalid_argument', 'too deep'); if (!cur && SRV.docs.size >= 25000) throw bad('quota_exceeded', 'full'); return put(a.path, next);
+}
+function put(path, data) { const v = ++SRV.ver; SRV.docs.set(path, { v, data: clone(data) }); bc.postMessage({ changed: path }); return { v, data: clone(data) }; }
+bc.onmessage = e => { const m = e.data; if (!m.op) return; const w = ['set', 'update', 'delete'].includes(m.op); if (w) { const k = m.uid + '|' + m.tab + '|' + m.a.path, n = SRV.fly.get(k) || 0; if (n) SRV.stats.overlap++; SRV.fly.set(k, n + 1); } if (m.op === 'sub') { SRV.stats.subs[m.tab] = m.a.n; return; } setTimeout(() => { let r; try { r = { ok: run(m) }; } catch (x) { r = { err: x.code ? x : bad('unavailable', String(x)) }; } if (w) { const k = m.uid + '|' + m.tab + '|' + m.a.path; SRV.fly.set(k, SRV.fly.get(k) - 1); } bc.postMessage({ re: m.id, ...r }); }, SRV.lat[0] + Math.random() * (SRV.lat[1] - SRV.lat[0])); };
+</script>

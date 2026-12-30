@@ -1,0 +1,19 @@
+# made by the tests
+tests/out/
+tests/shots/
+tests/files/*
+!tests/files/label.png
+!tests/files/nolabel.png
+!tests/files/small.webm
+tests/node_modules/
+__pycache__/
+
+# never in GitHub: a backup file from the ERP holds salaries and bank details
+*backup*.json
+*.xlsx
+.env
+
+# computer clutter
+.DS_Store
+Thumbs.db
+*.log
