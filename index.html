@@ -15,11 +15,11 @@
 <meta property="og:title" content="Fifteen brands. One umbrella.">
 <meta property="og:description" content="Watches, straps, leather, footwear, apparel, sarees, kidswear, beachwear and electronics from Umbrella Fashion Company.">
 <meta property="og:url" content="https://www.umbrellafashioncompany.com/">
-<meta property="og:image" content="https://www.umbrellafashioncompany.com/share.png?v=3">
+<meta property="og:image" content="https://www.umbrellafashioncompany.com/share.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Umbrella Fashion Company", "url": "https://www.umbrellafashioncompany.com/", "logo": "https://www.umbrellafashioncompany.com/icon.png?v=2", "image": "https://www.umbrellafashioncompany.com/share.png?v=3", "address": {"@type": "PostalAddress", "addressLocality": "Coimbatore", "addressRegion": "Tamil Nadu", "addressCountry": "IN"}, "brand": [{"@type": "Brand", "name": "Madras Watch Company"}, {"@type": "Brand", "name": "Nichi"}, {"@type": "Brand", "name": "Redhand"}, {"@type": "Brand", "name": "Haur"}, {"@type": "Brand", "name": "Bling Bling Vault"}, {"@type": "Brand", "name": "Peryka"}, {"@type": "Brand", "name": "Neiien"}, {"@type": "Brand", "name": "Pagnossi"}, {"@type": "Brand", "name": "Quantasonic"}, {"@type": "Brand", "name": "Pherrano"}, {"@type": "Brand", "name": "Eruma Maadu"}, {"@type": "Brand", "name": "Shamariya"}, {"@type": "Brand", "name": "Jinghly"}, {"@type": "Brand", "name": "Mermosapien"}, {"@type": "Brand", "name": "Poosni"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Umbrella Fashion Company", "url": "https://www.umbrellafashioncompany.com/", "logo": "https://www.umbrellafashioncompany.com/icon.png?v=2", "image": "https://www.umbrellafashioncompany.com/share.png?v=4", "address": {"@type": "PostalAddress", "addressLocality": "Coimbatore", "addressRegion": "Tamil Nadu", "addressCountry": "IN"}, "brand": [{"@type": "Brand", "name": "Madras Watch Company"}, {"@type": "Brand", "name": "Nichi"}, {"@type": "Brand", "name": "Redhand"}, {"@type": "Brand", "name": "Haur"}, {"@type": "Brand", "name": "Bling Bling Vault"}, {"@type": "Brand", "name": "Peryka"}, {"@type": "Brand", "name": "Neiien"}, {"@type": "Brand", "name": "Pagnossi"}, {"@type": "Brand", "name": "Quantasonic"}, {"@type": "Brand", "name": "Pherrano"}, {"@type": "Brand", "name": "Eruma Maadu"}, {"@type": "Brand", "name": "Shamariya"}, {"@type": "Brand", "name": "Jinghly"}, {"@type": "Brand", "name": "Mermosapien"}, {"@type": "Brand", "name": "Poosni"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -86,25 +86,23 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
 .hero .facts{display:flex;gap:28px;margin-top:38px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
 .hero .facts div b{display:block;font:500 34px/1 var(--serif)}.hero .facts div span{font-size:13px;color:var(--muted)}
 .canopy svg{width:100%;height:auto;overflow:visible;cursor:pointer}
-.canopy .panel{fill:var(--red);stroke:var(--paper);stroke-width:3.5;transition:transform .25s cubic-bezier(.2,.7,.2,1),fill .25s;transform-origin:320px 318px;animation:unfold 1s cubic-bezier(.22,.9,.25,1) backwards}
-.canopy .panel.lit{fill:#CC1410;transform:translate(var(--dx),var(--dy))}
-@keyframes unfold{from{transform:rotate(var(--f))}}
+.canopy .panel{fill:var(--red);stroke:var(--paper);stroke-width:var(--gap,3);transition:fill .3s}
 .canopy .shaft{stroke:var(--ink);stroke-width:7;fill:none;stroke-linecap:round}
 .canopy .say{height:24px;margin:6px 0 14px;text-align:center;font:italic 400 17px/24px var(--serif);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .canopy .names{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 2px}
-.canopy .names button{border:0;background:none;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink-2);font:600 14.5px/1.4 var(--sans);transition:background .2s,color .2s;animation:comeout .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(.75s + var(--i) * 55ms)}
+.canopy .names button{border:0;background:none;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink-2);font:600 14.5px/1.4 var(--sans);opacity:0;transform:translateY(-20px);transition:background .25s,color .25s,opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.canopy .names button.in{opacity:1;transform:none}
 .canopy .names button.on{background:var(--bg);color:var(--fg);box-shadow:inset 0 0 0 1px rgba(23,18,18,.14)}
-@keyframes comeout{from{opacity:0;transform:translateY(-22px)}}
 @media (max-width:900px){.hero{padding-top:28px}.hero .wrap{grid-template-columns:1fr;gap:18px}.canopy{order:-1;max-width:520px;margin:0 auto}.canopy svg{width:min(100%,430px);margin:0 auto}.canopy .say{font-size:15.5px;margin:2px 0 10px}.canopy .names{gap:1px}.canopy .names button{font-size:13px;padding:6px 9px}.hero .facts{gap:18px}}
 </style>
 <section class="hero" id="top">
   <div class="wrap">
     <div>
-      <div class="eyebrow">A house of fifteen brands · Tamil Nadu, India</div>
-      <h1 style="margin-top:16px">Fifteen brands.<br>One <em>umbrella.</em></h1>
+      <div class="eyebrow">A house of <span data-count>fifteen</span> brands · Tamil Nadu, India</div>
+      <h1 style="margin-top:16px"><span data-count="A">Fifteen</span> brands.<br>One <em>umbrella.</em></h1>
       <p class="lead">Umbrella Fashion Company designs, makes and runs its own brands — watches and straps, leather and shoes, clothing, kidswear, sarees, beachwear and electronics — each with its own name and voice, all on one shared backbone of design, quality, packing and care.</p>
       <div class="acts"><a class="btn red" href="#brands">Meet the brands</a><a class="btn ghost" href="#house">How the house works</a></div>
-      <div class="facts" aria-label="At a glance"><div><b>15</b><span>brands</span></div><div><b>8</b><span>verticals</span></div><div><b>1</b><span>shared backbone</span></div><div><b>IN</b><span>designed &amp; run in Tamil Nadu</span></div></div>
+      <div class="facts" aria-label="At a glance"><div><b id="nBrands">15</b><span>brands</span></div><div><b id="nVerts">8</b><span>verticals</span></div><div><b>1</b><span>shared backbone</span></div><div><b>IN</b><span>designed &amp; run in Tamil Nadu</span></div></div>
     </div>
     <div class="canopy" id="canopy"></div>
   </div>
@@ -160,7 +158,7 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
 </style>
 <section class="brands" id="brands">
   <div class="wrap">
-    <div class="sec-h"><div><div class="eyebrow">The brands</div><h2 style="margin-top:10px">Fifteen names, one address</h2></div><p>Tap a brand for its story and where to buy it. The umbrella at the top opens the same cards.</p></div>
+    <div class="sec-h"><div><div class="eyebrow">The brands</div><h2 style="margin-top:10px"><span data-count="A">Fifteen</span> names, one address</h2></div><p>Tap a brand for its story and where to buy it. The umbrella at the top opens the same cards.</p></div>
     <div class="chips" id="chips" role="tablist" aria-label="Filter by vertical"></div>
     <div class="bgrid" id="bgrid"></div>
   </div>
@@ -308,7 +306,7 @@ a{color:inherit}button{font:inherit;color:inherit}img,svg{display:block;max-widt
 <footer class="ftr">
   <div class="wrap">
     <div class="fgrid">
-      <div class="about"><a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#umb"/></svg><span class="wm"><b>UMBRELLA</b><small>FASHION COMPANY</small></span></a><p>A house of fifteen brands, designed and run from Tamil Nadu, India.</p></div>
+      <div class="about"><a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#umb"/></svg><span class="wm"><b>UMBRELLA</b><small>FASHION COMPANY</small></span></a><p>A house of <span data-count>fifteen</span> brands, designed and run from Tamil Nadu, India.</p></div>
       <div><h4>Brands</h4><ul id="fbrands1"></ul></div>
       <div><h4>&nbsp;</h4><ul id="fbrands2"></ul></div>
       <div><h4>Company</h4><ul><li><a href="#verticals">Verticals</a></li><li><a href="#house">The house</a></li><li><a href="#buy">Where to buy</a></li><li><a href="#work">Careers &amp; wholesale</a></li><li><a href="#contact">Contact</a></li></ul></div>
@@ -398,6 +396,7 @@ const BRANDS = [
 ];
 const $ = s => document.querySelector(s); const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const words = n => { const o = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), z = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' '); return n < 20 ? o[n] : n < 100 ? z[Math.floor(n / 10) - 2] + (n % 10 ? '-' + o[n % 10] : '') : String(n); };
 const vOf = k => VERTICALS.find(v => v.k === k) || { l: k };
 const shopUrl = b => b.url || ((CONFIG.marketplaces[0] || {}).search ? CONFIG.marketplaces[0].search + encodeURIComponent(b.name) : '#buy');
 const SIG = {
@@ -411,37 +410,81 @@ const SIG = {
   electronics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg>',
 };
 
-/* ---------- the umbrella: ten panels in the red of the logo, one handle, and all the brands that live under it ---------- */
-function drawCanopy() {
-  const cx = 320, cy = 318, R = 286, n = 10, step = Math.PI / n, all = BRANDS.length, REST = 'One handle, fifteen brands';
-  const pt = (a, r) => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
-  const panels = Array.from({ length: n }, (_, i) => { const a = Math.PI + i * step, m = a + step / 2; return `<path class="panel" d="M${cx} ${cy} L${pt(a, R)} Q${pt(m, R - 54)} ${pt(a + step, R)} Z" style="--dx:${(Math.cos(m) * 7).toFixed(2)}px;--dy:${(Math.sin(m) * 7).toFixed(2)}px;--f:${(270 - m * 180 / Math.PI).toFixed(1)}deg"/>`; }).join('');      // closed at first (--f), then it opens
-  const box = $('#canopy'); box.innerHTML = `<svg viewBox="0 18 640 400" aria-hidden="true">${panels}<circle cx="${cx}" cy="${cy}" r="7" fill="#171212"/><circle cx="${cx}" cy="${cy - R - 3}" r="5" fill="#171212"/><path class="shaft" d="M${cx} ${cy} V382 a26 26 0 0 0 52 0 v-10"/></svg><div class="say" aria-hidden="true">${REST}</div><div class="names" role="group" aria-label="Our brands">${BRANDS.map((b, i) => `<button type="button" data-i="${i}" style="--i:${i};--bg:${b.bg};--fg:${b.fg}" aria-label="${esc(b.name)}. ${esc(b.tag)}">${esc(b.name)}</button>`).join('')}</div>`;
-  const svg = box.querySelector('svg'), say = box.querySelector('.say'), P = [...box.querySelectorAll('.panel')], N = [...box.querySelectorAll('.names button')]; let at = -1, last = -1, timer = null;
-  /* the fifteen brands lie evenly across the ten panels, from left to right */
-  const show = i => { if (i === at) return; at = i; if (i >= 0) last = i; const p = i < 0 ? -1 : Math.floor((i + 0.5) * n / all); P.forEach((e, k) => e.classList.toggle('lit', k === p)); N.forEach((e, k) => e.classList.toggle('on', k === i)); say.textContent = i < 0 ? REST : BRANDS[i].tag; };
-  const under = e => { const r = svg.getBoundingClientRect(), k = 640 / r.width, x = (e.clientX - r.left) * k - cx, y = cy - (18 + (e.clientY - r.top) * k); return y < 0 || Math.hypot(x, y) > R + 8 ? -1 : Math.min(all - 1, Math.floor((1 - Math.atan2(y, x) / Math.PI) * all)); };
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, stop = () => { clearInterval(timer); timer = null; };
-  const play = () => { if (!timer && !calm) timer = setInterval(() => { if (!document.hidden) show((last + 1) % all); }, 1700); };
-  svg.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const i = under(e); if (i >= 0) { stop(); show(i); } });
-  svg.addEventListener('click', e => { const i = under(e); if (i >= 0) { show(i); openBrand(BRANDS[i].id); } });
-  N.forEach((e, i) => { e.addEventListener('pointerenter', v => { if (v.pointerType !== 'touch') { stop(); show(i); } }); e.addEventListener('focus', () => { if (e.matches(':focus-visible')) { stop(); show(i); } }); e.addEventListener('click', () => { show(i); openBrand(BRANDS[i].id); }); });
-  box.addEventListener('pointerleave', () => { if (!box.contains(document.activeElement) || !document.activeElement.matches(':focus-visible')) play(); }); box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) play(); });
-  setTimeout(play, calm ? 0 : 600);
+/* ---------- the umbrella: one red panel for every brand, one handle. There is no limit: each brand that joins opens it by one more panel ---------- */
+const CANOPY = (() => {
+  const cx = 320, cy = 318, R = 286, TOP = 1.5 * Math.PI, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let svg, say, tip, P = [], N = [], w = [], lift = [], joined = [], edge = [], at = -1, last = -1, timer = null, raf = 0, t0 = 0;
+  const pt = (a, r, x, y) => `${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r).toFixed(1)}`;
+  const light = h => [1, 3, 5].reduce((s, i, k) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return s + [0.2126, 0.7152, 0.0722][k] * (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); }, 0), far = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const tone = b => [b.bg, b.ac, b.fg].find(c => far(c, '#F6F1EA') > 1.35 && far(c, '#A80000') > 1.25) || '#CC1410';      // the panel of the brand on show wears a colour of that brand
+  const count = () => { const n = joined.filter(Boolean).length; return `One handle, ${words(n)} brand${n === 1 ? '' : 's'}`; };
+  function draw() {
+    const n = BRANDS.length, sum = w.reduce((s, x) => s + x, 0), s = Math.PI / Math.max(n, sum); let a = TOP - sum * s / 2, peak = R; edge = [a];
+    w.forEach((x, i) => {
+      const b = a + x * s, m = (a + b) / 2, h = (b - a) / 2, dent = Math.max(R * 0.55, R * Math.cos(h) - 1.2 * R * Math.sin(h)), up = lift[i] * 10, x0 = cx + Math.cos(m) * up, y0 = cy + Math.sin(m) * up;
+      P[i].setAttribute('d', x < 0.004 ? '' : `M${pt(m, 0, x0, y0)}L${pt(a, R, x0, y0)}Q${pt(m, dent, x0, y0)} ${pt(b, R, x0, y0)}Z`);
+      if (a <= TOP && TOP <= b && h > 0.001) { const u = (TOP - a) / (b - a), chord = R * Math.cos(h) / Math.cos(TOP - m); peak = chord - 2 * u * (1 - u) * (R * Math.cos(h) - dent) + up; }
+      a = b; edge.push(a);
+    });
+    tip.setAttribute('cy', (cy - peak - 3).toFixed(1));
+  }
+  function tick(t) {
+    const k = calm ? 1 : 1 - Math.exp(-Math.min(60, t - t0) / 105); t0 = t; let busy = false; const wide = Math.max(1.8, BRANDS.length * 0.09);
+    const go = (arr, i, g) => { if (Math.abs(g - arr[i]) > 0.003) { arr[i] += (g - arr[i]) * k; busy = true; } else arr[i] = g; };
+    w.forEach((_, i) => { go(w, i, !joined[i] ? 0 : i === at ? wide : 1); go(lift, i, i === at ? 1 : 0); }); draw(); raf = busy ? requestAnimationFrame(tick) : 0;
+  }
+  const move = () => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(tick); } };
+  const show = i => { if (i === at) return; at = i; if (i >= 0) last = i; P.forEach((e, k) => { e.style.fill = k === i ? tone(BRANDS[k]) : ''; }); N.forEach((e, k) => e.classList.toggle('on', k === i)); say.textContent = i < 0 ? count() : BRANDS[i].tag; move(); };
+  const stop = () => { clearInterval(timer); timer = null; }, play = () => { if (!timer && !calm && joined.length && joined.every(Boolean)) timer = setInterval(() => { if (!document.hidden) show((last + 1) % BRANDS.length); }, Math.max(900, Math.min(1700, 30000 / BRANDS.length))); };
+  const under = e => { const r = svg.getBoundingClientRect(), k = 640 / r.width, x = (e.clientX - r.left) * k - cx, y = 18 + (e.clientY - r.top) * k - cy; if (y > 0 || Math.hypot(x, y) > R + 12) return -1; const a = Math.atan2(y, x) + 2 * Math.PI; return Math.min(BRANDS.length - 1, edge.findIndex((g, i) => a >= g && a <= edge[i + 1])); };
+  const pick = i => { show(i); openBrand(BRANDS[i].id); }, keyboard = () => document.activeElement && $('#canopy').contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+  function name(i) {
+    const e = document.createElement('button'); e.type = 'button'; $('#canopy .names').append(e); N.push(e);
+    e.addEventListener('pointerenter', v => { if (v.pointerType !== 'touch') { stop(); show(i); } }); e.addEventListener('focus', () => { if (e.matches(':focus-visible')) { stop(); show(i); } }); e.addEventListener('click', () => pick(i));
+  }
+  /* brings the umbrella up to the list of brands: every one that is new joins, one after the other */
+  function sync() {
+    for (let i = P.length; i < BRANDS.length; i++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('class', 'panel'); svg.querySelector('g').append(e); P.push(e); w.push(0); lift.push(0); joined.push(false); name(i); }
+    BRANDS.forEach((b, i) => { N[i].textContent = b.name; N[i].setAttribute('aria-label', `${b.name}. ${b.tag}`); N[i].style.setProperty('--bg', b.bg); N[i].style.setProperty('--fg', b.fg); });
+    svg.style.setProperty('--gap', Math.max(1.2, Math.min(3.5, 45 / BRANDS.length)).toFixed(2)); const left = joined.map((x, i) => x ? -1 : i).filter(i => i >= 0), every = calm ? 0 : Math.min(130, 2400 / Math.max(1, left.length));
+    const join = i => { joined[i] = true; N[i].classList.add('in'); if (at < 0) say.textContent = count(); move(); };
+    if (calm) { left.forEach(join); return; } stop(); left.forEach((i, k) => setTimeout(() => { join(i); if (k === left.length - 1) setTimeout(() => { if (!keyboard() && !svg.matches(':hover')) play(); }, 900); }, 250 + k * every));
+    if (!left.length) play();
+  }
+  function start() {
+    const box = $('#canopy'); box.innerHTML = `<svg viewBox="0 18 640 400" aria-hidden="true"><g></g><circle cx="${cx}" cy="${cy}" r="7" fill="#171212"/><circle cx="${cx}" cy="${cy - R - 3}" r="5" fill="#171212"/><path class="shaft" d="M${cx} ${cy} V382 a26 26 0 0 0 52 0 v-10"/></svg><div class="say" aria-hidden="true"></div><div class="names" role="group" aria-label="Our brands"></div>`;
+    svg = box.querySelector('svg'); say = box.querySelector('.say'); tip = box.querySelectorAll('circle')[1];
+    svg.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const i = under(e); if (i >= 0) { stop(); show(i); } }); svg.addEventListener('click', e => { const i = under(e); if (i >= 0) pick(i); });
+    box.addEventListener('pointerleave', () => { if (!keyboard()) play(); }); box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) play(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) move(); });
+    sync(); draw();
+  }
+  return { start, sync };
+})();
+/* Brands that are switched on for the website in the ERP: a new one joins the umbrella and the list below, a known one gets its newest words, colours and link. */
+async function erpBrands() {
+  let list; try { const r = await fetch(CONFIG.erpServer + '/api/public/brands', { signal: AbortSignal.timeout(8000) }); if (!r.ok) return; list = (await r.json()).brands; } catch (e) { return; } if (!Array.isArray(list) || !list.length) return;
+  const key = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d, link = u => /^https:\/\//i.test(u || '') ? u : '', text = (s, n) => String(s || '').slice(0, n);
+  for (const x of list.slice(0, 500)) {
+    const name = text(x.name, 60).trim(); if (!name) continue; let v = VERTICALS.find(o => key(o.l) === key(x.section) || o.k === key(x.section)); if (!v) { v = { k: key(x.section) || 'more', l: text(x.section, 40) || 'More', d: text(x.sectionNote, 120) }; if (!VERTICALS.some(o => o.k === v.k)) VERTICALS.push(v); }
+    const b = BRANDS.find(o => key(o.name) === key(name)); if (b) { Object.assign(b, { tag: text(x.tag, 80) || b.tag, d: text(x.story, 600) || b.d, bg: hex(x.bg, b.bg), fg: hex(x.fg, b.fg), ac: hex(x.ac, b.ac), url: link(x.url) || b.url }); continue; }
+    BRANDS.push({ id: 'x' + key(name), name, v: v.k, style: ['serif', 'sans', 'caps', 'ital', 'tech'].includes(x.style) ? x.style : 'serif', bg: hex(x.bg, '#2B2422'), fg: hex(x.fg, '#F6F1EA'), ac: hex(x.ac, '#D9A66B'), tag: text(x.tag, 80) || v.l, d: text(x.story, 600), url: link(x.url) });
+  }
+  render(); CANOPY.sync();
 }
 
 /* ---------- verticals, brands, footer, stores ---------- */
 function tileHTML(b, big) { return `<div class="${big ? 'cover' : 'tile'} ${b.style}" style="--bg:${b.bg};--fg:${b.fg};--ac:${b.ac}">${big ? '' : `<span class="sig" aria-hidden="true">${SIG[b.v] || ''}</span><span class="mono">${esc(vOf(b.v).l)}</span>`}<span class="glow" aria-hidden="true"></span><span class="wmk">${esc(b.name)}</span></div>`; }
 function render() {
   $('#vlist').innerHTML = VERTICALS.map((v, i) => `<a class="vrow" href="#brands" data-v="${v.k}"><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(v.l)}</h3><div style="color:var(--muted);font-size:13.5px;margin-top:4px">${esc(v.d)}</div></div><div class="b">${BRANDS.filter(b => b.v === v.k).map(b => `<span>${esc(b.name)}</span>`).join('')}</div><span class="arr" aria-hidden="true">→</span></a>`).join('');
-  $('#chips').innerHTML = `<button class="chip on" data-v="all" role="tab" aria-selected="true">All fifteen</button>` + VERTICALS.map(v => `<button class="chip" data-v="${v.k}" role="tab" aria-selected="false">${esc(v.l)}</button>`).join('');
+  $('#chips').innerHTML = `<button class="chip on" data-v="all" role="tab" aria-selected="true">All ${words(BRANDS.length)}</button>` + VERTICALS.map(v => `<button class="chip" data-v="${v.k}" role="tab" aria-selected="false">${esc(v.l)}</button>`).join('');
   $('#bgrid').innerHTML = BRANDS.map(b => `<button class="bcard" data-v="${b.v}" data-id="${b.id}" id="brand-${b.id}">${tileHTML(b)}<div class="meta"><h3>${esc(b.name)}</h3><span>${esc(vOf(b.v).l)}</span></div><p>${esc(b.tag)}</p></button>`).join('');
   const half = Math.ceil(BRANDS.length / 2);
   $('#fbrands1').innerHTML = BRANDS.slice(0, half).map(b => `<li><a href="#brands" data-open="${b.id}">${esc(b.name)}</a></li>`).join('');
   $('#fbrands2').innerHTML = BRANDS.slice(half).map(b => `<li><a href="#brands" data-open="${b.id}">${esc(b.name)}</a></li>`).join('');
   $('#stores').innerHTML = CONFIG.marketplaces.map(m => `<a class="store" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="lg" style="background:${m.color}">${esc(m.short)}</span><span><b>${esc(m.name)}</b><small>${esc(m.sub)}</small></span><span class="go" aria-hidden="true">↗</span></a>`).join('');
   $('#minibrands').innerHTML = BRANDS.map(b => `<a href="${esc(shopUrl(b))}" target="_blank" rel="noopener" title="${b.url ? 'Brand store' : 'Marketplace listing'}">${esc(b.name)}${b.url ? ' ↗' : ''}</a>`).join('');
-  $('#f-brand').innerHTML += BRANDS.map(b => `<option>${esc(b.name)}</option>`).join('');
+  const pick = $('#f-brand'), was = pick.value; pick.replaceChildren(pick.options[0], ...BRANDS.map(b => new Option(b.name))); pick.value = was;
+  $$('[data-count]').forEach(e => { const s = words(BRANDS.length); e.textContent = e.dataset.count === 'A' ? s[0].toUpperCase() + s.slice(1) : s; }); $('#nBrands').textContent = BRANDS.length; $('#nVerts').textContent = VERTICALS.length;
   $('#yr').textContent = new Date().getFullYear();
   const rows = []; if (CONFIG.email) rows.push(['Email', `<a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`]); if (CONFIG.phone) rows.push(['Phone', `<a href="tel:${esc(CONFIG.phone.replace(/\s+/g, ''))}">${esc(CONFIG.phone)}</a>`]); if (CONFIG.whatsapp) rows.push(['WhatsApp', `<a href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp)}</a>`]); rows.push(['Address', esc(CONFIG.address)]); if (CONFIG.instagram || CONFIG.linkedin) rows.push(['Follow', [CONFIG.instagram && `<a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram</a>`, CONFIG.linkedin && `<a href="${esc(CONFIG.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`].filter(Boolean).join(' · ')]);
   $('#cdetails').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -478,7 +521,7 @@ function sendEnquiry(how, e) {
   (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied. Paste it into your email or WhatsApp.')).catch(() => { const ta = $('#f-msg'); ta.focus(); ta.select(); toast('Select the text and copy it (Ctrl+C).'); });
 }
 
-async function findDesk() { try { const r = await fetch(CONFIG.erpServer + '/health', { signal: AbortSignal.timeout(8000) }); if (!r.ok || !(await r.text()).startsWith('ok ')) return; DESK = true; contact(); } catch (e) { /* the ERP is not on our own server yet, or it is having a break: everything stays as it was */ } }
+async function findDesk() { try { const r = await fetch(CONFIG.erpServer + '/health', { signal: AbortSignal.timeout(8000) }); if (!r.ok || !(await r.text()).startsWith('ok ')) return; DESK = true; contact(); erpBrands(); } catch (e) { /* the ERP is not on our own server yet, or it is having a break: everything stays as it was */ } }
 async function sendToDesk() {
   const msg = $('#f-msg').value.trim(), c = $('#f-contact').value.trim(), note = $('#enqNote'), b = $('#sendBtn'); const say = (text, cls) => { note.textContent = text; note.className = 'note ' + cls; };
   if (!msg) { $('#f-msg').focus(); say('Write a line or two first.', 'bad'); return; } if (!c) { $('#f-contact').focus(); say('Add a phone number or an email, so we can answer.', 'bad'); return; } b.disabled = true; b.textContent = 'Sending…';
@@ -508,7 +551,7 @@ const SECTIONS = ['top', 'verticals', 'brands', 'house', 'buy', 'work', 'contact
 function route() { const h = (location.hash || '').slice(1); if (!h) return; const el = document.getElementById(h); if (el && SECTIONS.includes(h)) el.scrollIntoView({ behavior: 'smooth' }); }
 addEventListener('hashchange', route);
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { es.forEach(x => { if (x.isIntersecting) $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + x.target.id)); }); }, { rootMargin: '-40% 0px -55% 0px' }) : null;
-render(); drawCanopy(); findDesk(); if (io) SECTIONS.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }); setTimeout(route, 50);
+render(); CANOPY.start(); findDesk(); if (io) SECTIONS.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }); setTimeout(route, 50);
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
