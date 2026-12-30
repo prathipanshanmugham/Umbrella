@@ -63,16 +63,16 @@ Brands → a brand → On the website: switch, heading, lettering, three colours
 - **Import** reads a style code (or Shopify handle), Size, Colour, or Option 1 to 3 columns, and minimum margin. The product download has the same columns, so it can be brought back.
 - **Fixed:** in version 11, number boxes in the price checker mixed up digits while typing (corrected the same night, version 1798141185-3330).
 
-## Menu: 9 places, 62 pages
-- **Home:** Today, Deadlines, CEO report, Daily report, Learn (15 lessons that point at the real buttons)
+## Menu: 9 places, 61 pages
+- **Home:** Today, Deadlines, CEO report, Daily report, Learn (16 lessons that point at the real buttons, and what is new)
 - **Orders:** All orders, Orders map (states, countries, cities, channel by step), Pack & record, Returns & claims, Made to order (quotes, cut to size), Marketplace cases
 - **Products:** Products, Listings, Prices & margins, Calculators, New launches
 - **Stock:** Stock now, What to buy, Purchase orders, Suppliers, Supplier bills, Make & assemble, Stock count, Stock by place, Stock history
 - **Brands:** Brands, Trademarks & renewals, Ads, Offers & deals
 - **Customers:** Customers, Help desk, Reviews, Repeat buyers
-- **Money:** Profit & loss, Sales list, Expenses, Repeating bills, Marketplace payouts, Auto-match, Bank & cash, GST & tax, Equipment, Close the month, Reports (24)
+- **Money:** Profit & loss, Sales list, Expenses, Repeating bills, Marketplace payouts, Auto-match, Bank & cash, GST & tax, Goals & budgets, Equipment, Close the month, Reports (24)
 - **Team:** Chat, Tasks, People, Attendance, Leave, Payroll, Check in / out, Places
-- **Settings:** Company, Marketplaces & fees, Connections & AI, Logins & roles, Approvals & bin, History, Backup & storage
+- **Settings:** Company, Marketplaces & fees, Connections & AI, Logins & roles, Approvals & bin, History, Autopilot, Backup & storage
 
 First use: "Finish setting up" on Today. One tap adds the 15 brands. Practice data can be added and cleared from Settings → Backup & storage. Old links (#checkin, #packing, #oms from the website footer) still open the right page.
 
