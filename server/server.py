@@ -32,7 +32,7 @@ from erp_accounts import Accounts, norm_login                     # noqa: E402
 from erp_files import PIECE, Files                                # noqa: E402
 from erp_store import Bad, Store, dumps, loads                    # noqa: E402
 
-VERSION = '12.2'
+VERSION = '12.3'
 JS, CSS_FONTS = 'text/javascript; charset=utf-8', 'https://fonts.googleapis.com'
 LIBS = ('zxing.js', 'html2canvas.js', 'jspdf.js')
 COMMON = [('X-Content-Type-Options', 'nosniff'), ('Referrer-Policy', 'same-origin'), ('X-Robots-Tag', 'noindex, nofollow'), ('Cross-Origin-Opener-Policy', 'same-origin')]

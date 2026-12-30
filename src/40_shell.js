@@ -78,7 +78,7 @@ const curSpace = () => SPACE[(PAGE[ui.view] || PAGE.dashboard).sp];
 /* what this device remembers */
 try { const saved = JSON.parse(localStorage.getItem('uf-erp-ui') || '{}'); ['view', 'brand', 'period', 'report', 'theme'].forEach(k => { if (typeof saved[k] === 'string') ui[k] = saved[k]; }); } catch (e) { }
 const persistUI = () => { try { localStorage.setItem('uf-erp-ui', JSON.stringify({ view: ui.view, brand: ui.brand, period: ui.period === 'custom' ? '30d' : ui.period, report: ui.report, theme: ui.theme })); } catch (e) { } };
-function applyTheme() { const t = THEMES.some(x => x[0] === ui.theme) ? ui.theme : 'light'; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
+function applyTheme() { const t = THEMES.some(x => x[0] === ui.theme) ? ui.theme : 'light'; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = dark ? '#0E1014' : '#FAF8F6'; }); }
 applyTheme();
 { const h = (location.hash || '').slice(1); const k = OLD_PAGE[h] || h; if (PAGE[k]) ui.view = k; else ui.view = PAGE[OLD_PAGE[ui.view] || ui.view] ? (OLD_PAGE[ui.view] || ui.view) : 'dashboard'; }
 
