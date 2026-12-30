@@ -2,7 +2,7 @@
 
 The public website of Umbrella Fashion Company: 15 brands under one umbrella, where to buy them, an enquiry form, and the employee login in the footer.
 
-Everything is in one file, `index.html`. There is nothing to build or install: put it on any web host and it works.
+The page is one file, `index.html`. `share.png` is the picture shown when someone shares the link, and `icon.png` is the small icon in the browser tab. There is nothing to build.
 
 ## Changing it
 
@@ -17,6 +17,12 @@ The contact details and links are together near the top of the script, under `CO
 
 Each brand is one line in `BRANDS`. Put the address of its own store in `url`; until then its buttons open an Amazon search for the brand name.
 
-## Putting it online
+## Putting a change online
 
-The website sits at the top of this repository, so a host such as Hostinger can take it straight from the `main` branch. After that, every push to `main` can update the site.
+The website is live at https://www.umbrellafashioncompany.com. After a push to `main`, run this on the server as root:
+
+```bash
+bash /root/Umbrella/deploy.sh
+```
+
+It fetches the newest version and copies the three public files to `/var/www/umbrella`.
