@@ -29,7 +29,7 @@ function memDB() {
 const colPath = c => (isLocked(c) ? 'locked/v1/' : 'open/v1/') + c;
 const PACK_ROWS = 200, PACK_BYTES = 110000;
 /* kinds that grow every day get a document per month, so a busy month never rewrites an old one */
-const BY_MONTH = { orders: 'date', moves: 'date', returns: 'date', attendance: 'date', messages: 'at', videos: 'at', expenses: 'date', updates: 'date', invoices: 'date', tickets: 'date', bin: 'requestedAt', lockedbin: 'requestedAt', reviews: 'date', acctx: 'date' };
+const BY_MONTH = { orders: 'date', moves: 'date', returns: 'date', attendance: 'date', messages: 'at', videos: 'at', expenses: 'date', updates: 'date', invoices: 'date', tickets: 'date', bin: 'requestedAt', lockedbin: 'requestedAt', reviews: 'date', acctx: 'date', bank: 'date' };
 const packKey = (c, row) => { const f = BY_MONTH[c]; const v = f && String((row && row[f]) || TODAY()).slice(0, 7); return f ? (/^\d{4}-\d{2}$/.test(v) ? v : monthKey()) : 'all'; };
 const PACKS = {};   // col → Map(docId → {p, n, data, rows})
 const HOME = {};    // col → { recordId: docId }
@@ -79,6 +79,7 @@ const base = rec => { if (!rec) return {}; const { id, ...rest } = rec; return r
 
 /* [{op:'set'|'patch'|'delete', col, id, data}] → grouped into as few document writes as possible */
 async function dbBatch(list, onProg) {
+  lockGuard(list);
   const jobs = new Map(); const room = {}; const put = (path, op, data) => { const j = jobs.get(path); if (!j) jobs.set(path, { op, data }); else if (j.op === 'set') j.data = deepMerge(j.data, data); else j.data = deepMerge(j.data, data); };
   for (const x of list) {
     const c = x.col, id = x.id; const cur = byId(c)[id]; const at = HOME[c][id]; const pk = at && PACKS[c].get(at); const path = at && colPath(c) + '/' + at;
@@ -125,7 +126,8 @@ function diffText(prev, next) {
 }
 
 /* ---------- save one record: only your own changes are sent ---------- */
-const stamp = (prev, demo) => ({ createdAt: (prev && prev.createdAt) || nowISO(), createdBy: (prev && prev.createdBy) || ME.id || null, updatedAt: nowISO(), updatedBy: ME.id || null, ...((prev && prev.demo) || demo ? { demo: true } : {}) });
+let PRACTICE = false;   // on while practice files run, so that “Clear it” finds what they made
+const stamp = (prev, demo) => ({ createdAt: (prev && prev.createdAt) || nowISO(), createdBy: (prev && prev.createdBy) || ME.id || null, updatedAt: nowISO(), updatedBy: ME.id || null, ...((prev && prev.demo) || demo || PRACTICE ? { demo: true } : {}) });
 async function saveDoc(col, id, body, log) {
   const isNew = !id; id = id || newId(); const cur = byId(col)[id]; const opened = DRW.cfg && DRW.cfg.key === col + '/' + id && DRW.baseRec; const prev = opened || cur;
   const next = clean({ ...body, ...stamp(prev) }); delete next.id;

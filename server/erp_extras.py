@@ -92,6 +92,29 @@ def text_field(d, k, most, lines=False):
     return v.strip()[:most]
 
 
+WEB_STYLES = ('serif', 'sans', 'caps', 'ital', 'tech')
+
+
+def public_brands(store):
+    """What the public website may show: only brands switched on for it, and only these ten fields."""
+    out = []
+    for b in store.rows('open/v1/brands').values():
+        w = b.get('web')
+        if not isinstance(w, dict) or not w.get('show') or b.get('demo') or not str(b.get('name') or '').strip():
+            continue
+        t = lambda v, n: re.sub(r'[\x00-\x1f]+', ' ', str(v or '')).strip()[:n]
+        c = lambda v: v.lower() if isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', v) else ''
+        url = t(w.get('url') or b.get('website'), 200)
+        if url and not re.match(r'^https?://', url, re.I):
+            url = 'https://' + url
+        out.append((w.get('order') if isinstance(w.get('order'), (int, float)) else 999, t(b.get('name'), 60),
+                    {'name': t(b.get('name'), 60), 'section': t(w.get('section'), 40), 'sectionNote': t(w.get('sectionNote'), 120), 'tag': t(b.get('tagline'), 80), 'story': t(w.get('story'), 600),
+                     'bg': c(w.get('bg')), 'fg': c(w.get('fg')), 'ac': c(w.get('ac')), 'style': w.get('style') if w.get('style') in WEB_STYLES else 'serif',
+                     'url': url if re.match(r'^https://[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#][^\s"<>]*)?$', url, re.I) else ''}))
+    out.sort(key=lambda x: (x[0], x[1].lower()))
+    return {'brands': [x[2] for x in out[:500]]}
+
+
 def enquiry(store, limit, d, ip):
     """The form on the public website becomes a question in the help desk (Customers → Help desk)."""
     if text_field(d, 'website', 200):       # a hidden box that only robots fill in

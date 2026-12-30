@@ -1,6 +1,39 @@
-# Umbrella Fashion ERP: how version 12 works (30 Dec 2026)
+# Umbrella Fashion ERP: how version 13 works (30 Dec 2026)
 
 The same page runs in two places: inside Claude, and on the company's own server ([server.md](server.md)). Version 11 (24 Dec) was a full rebuild: new calculations, new storage, new menu. Version 12 adds calculators, a minimum margin and proper sizes and colours.
+
+## Auto-match (new in version 13)
+
+Money → Auto-match takes any file, several at once, zips too. The ERP sees what each one is and matches it:
+
+| File | What happens by itself |
+|---|---|
+| Payment files (Amazon flat file V2 and date-range report, Flipkart workbook with all its sheets, Meesho with ads and referral sheets, other marketplaces by their column names) | Every order gets its real fees, one payout per bank credit, ads and charges become expenses, a case opens for money that is missing |
+| Razorpay and other gateways, cash on delivery from the courier | The same for the own website. Shipping stays an estimate until the courier's bill comes |
+| Courier bill | Real shipping cost per order, and parcels billed heavier than the products weigh |
+| Bank statement (HDFC, ICICI, SBI, Axis, Kotak, IOB, BoB, Union, PNB, Indian, Federal and others; .xls, .xlsx, .csv) | Each line is tied to what is in the books. Known payouts, repeating bills, suppliers, salaries, customer payments, bank charges, interest, GST and income tax, cash taken out are booked by themselves |
+| Returns | Orders become "returned" or "undelivered", with the reason |
+| GSTR-2B (Excel or JSON) | Your bills against what the suppliers reported |
+| Stock report of the marketplace's warehouse | The differences, to take over or to claim |
+| Orders | Added at once when every product is known |
+
+What it cannot know waits under "To decide", one tap each, and it can remember the answer. The same file twice, or files that overlap, never count twice. Every file can be undone. If a whole payment file differs from the fee card in the same way, the card is wrong, not the marketplace: then only the odd ones out count as paid too little, and the ERP offers the real rates.
+
+## Close the month (new in version 13)
+
+Money → Close the month. A checklist that ticks itself (orders in, parcels opened, payment files, bank agrees, bills, repeating bills, salaries, cost prices, stock count, GSTR-2B) and the tax dates of the month to tick by hand. "Close the month" then locks sales, costs, bills, bank entries, stock and salaries up to its last day: a change with an old date is refused with a plain sentence. What still works on a closed month: payment files (real fees of old orders), notes, linking a bank line, returns that arrive now (they count now). If the profit of a closed month moves because of a payment file, the page shows by how much. The CEO can open a month again. The lock is in the page, not in the server: it stops mistakes, not somebody with the owner's login who really wants to.
+
+"What you own and owe" works out bank, stock at cost, money from marketplaces and customers, equipment, supplier debts, salaries, GST and loans for today or the end of any month. It is an estimate from the entries, not a signed balance sheet.
+
+"For your accountant" is one zip: books in Excel (every entry with debit and credit), the GST tables, and two XML files for TallyPrime (ledgers first, then entries). The XML follows the import format in Tally's help pages; it was never tried in a real Tally.
+
+## Autopilot (new in version 13)
+
+Settings → Autopilot. Each job has a switch: book bank lines that are sure, open cases, mark returns from files, watch for refunded parcels that never come back (on from the start); mark old parcels as delivered, prepare draft purchase orders for products that run low, give late orders and unopened parcels to somebody each morning, post the daily report in the chat (off until you switch them on). Jobs run every five minutes in the page of anybody whose role may do them, one page at a time (`src/67_auto.js`), so somebody has to have the ERP open. Records get fixed ids per day, so nothing is done twice. With practice data it stays off.
+
+## Brands on the public website (new in version 13)
+
+Brands → a brand → On the website: switch, heading, lettering, three colours, story, link. The website asks the ERP's server for `/api/public/brands` and shows what is switched on; the umbrella animation grows a panel for each. Only name, line, story, colours, heading and link leave the server.
 
 ## New in version 12
 - **Calculators** (Products → Calculators, also in the search box and under "+"): 22 of them. Pricing, profit, discount, margin and markup, combo, shop and dealer price, export price, GST, payout, parcel weight, import cost, making cost, cut to size, ads, break-even, returns, new customer (CAC and lifetime value), how much to buy, loan EMI, salary, percentage, units. They fill from a product, and the pricing one can save its prices to the product. Exchange rates are typed by the user, never guessed.
@@ -12,14 +45,14 @@ The same page runs in two places: inside Claude, and on the company's own server
 - **Import** reads a style code (or Shopify handle), Size, Colour, or Option 1 to 3 columns, and minimum margin. The product download has the same columns, so it can be brought back.
 - **Fixed:** in version 11, number boxes in the price checker mixed up digits while typing (corrected the same night, version 1798141185-3330).
 
-## Menu: 9 places, 58 pages
+## Menu: 9 places, 59 pages
 - **Home:** Today, Deadlines, CEO report, Daily report, Learn (15 lessons that point at the real buttons)
 - **Orders:** All orders, Orders map (states, countries, cities, channel by step), Pack & record, Returns & claims, Made to order (quotes, cut to size), Marketplace cases
 - **Products:** Products, Listings, Prices & margins, Calculators, New launches
 - **Stock:** Stock now, What to buy, Purchase orders, Suppliers, Supplier bills, Make & assemble, Stock count, Stock by place, Stock history
 - **Brands:** Brands, Trademarks & renewals, Ads, Offers & deals
 - **Customers:** Customers, Help desk, Reviews, Repeat buyers
-- **Money:** Profit & loss, Sales list, Expenses, Repeating bills, Marketplace payouts, Match a payment file, Bank & cash, GST & tax, Equipment, Reports (24)
+- **Money:** Profit & loss, Sales list, Expenses, Repeating bills, Marketplace payouts, Auto-match, Bank & cash, GST & tax, Equipment, Close the month, Reports (24)
 - **Team:** Chat, Tasks, People, Attendance, Leave, Payroll, Check in / out, Places
 - **Settings:** Company, Marketplaces & fees, Connections & AI, Logins & roles, Approvals & bin, History, Backup & storage
 

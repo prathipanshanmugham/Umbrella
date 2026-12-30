@@ -32,7 +32,7 @@ from erp_accounts import Accounts, norm_login                     # noqa: E402
 from erp_files import PIECE, Files                                # noqa: E402
 from erp_store import Bad, Store, dumps, loads                    # noqa: E402
 
-VERSION = '12.3'
+VERSION = '13.0'
 JS, CSS_FONTS = 'text/javascript; charset=utf-8', 'https://fonts.googleapis.com'
 LIBS = ('zxing.js', 'html2canvas.js', 'jspdf.js')
 COMMON = [('X-Content-Type-Options', 'nosniff'), ('Referrer-Policy', 'same-origin'), ('X-Robots-Tag', 'noindex, nofollow'), ('Cross-Origin-Opener-Policy', 'same-origin')]
@@ -416,6 +416,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.asset(app.assets[p])
         if p == '/health':
             return self.send(200, 'ok %s %s\n' % (VERSION, app.build), 'text/plain; charset=utf-8', self.site())
+        if p == '/api/public/brands':
+            return self.send(200, dumps(extras.public_brands(app.store)), headers=self.site() + [('Cache-Control', 'public, max-age=60')])
         if p == '/api/me':
             return self.answer(app.me(self.need()))
         if p == '/api/host':
@@ -520,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- writing
     def site(self):
-        """Our public website may ask two things: is the ERP there (/health), and take this question (/api/public/enquiry)."""
+        """Our public website may ask three things: is the ERP there (/health), which brands may I show (/api/public/brands), and take this question (/api/public/enquiry)."""
         o = (self.headers.get('Origin') or '').rstrip('/')
         return [('Access-Control-Allow-Origin', o), ('Vary', 'Origin')] if o in self.app.cfg.sites else []
 

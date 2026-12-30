@@ -1,6 +1,6 @@
 # Umbrella Fashion ERP
 
-The back office of Umbrella Fashion Company: orders, packing with video proof, products, stock, brands, customers, money and team, for 15 brands across marketplaces and direct sales. Version 12.3, December 2026.
+The back office of Umbrella Fashion Company: orders, packing with video proof, products, stock, brands, customers, money and team, for 15 brands across marketplaces and direct sales. Version 13.0, December 2026.
 
 This branch holds the program only. Orders, prices, salaries and passwords are never in here: they stay in the database on the server. (The public website is on the branch `main`.)
 

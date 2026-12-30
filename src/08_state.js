@@ -8,10 +8,10 @@ const ME = { id: null, name: '', avatar: '', isOwner: false, canEdit: false };
 let WRITE_OK = true;
 /* open = everyone who works in the ERP; locked = only people shared as Editor (salaries, bank, bills, cost prices) */
 const OPEN_COLS = ['brands', 'trademarks', 'renewals', 'launches', 'products', 'orders', 'returns', 'moves', 'pos', 'suppliers', 'jobs', 'counts', 'customers', 'reviews', 'tickets', 'cases', 'campaigns', 'offers', 'employees', 'attendance', 'leaves', 'updates', 'videos', 'warehouses', 'messages', 'tasks', 'invoices', 'bin'];
-const LOCKED_COLS = ['costs', 'bills', 'vendorpay', 'expenses', 'recurring', 'assets', 'payouts', 'recons', 'accounts', 'acctx', 'hrpay', 'payitems', 'payroll', 'lockedbin'];
+const LOCKED_COLS = ['costs', 'bills', 'vendorpay', 'expenses', 'recurring', 'assets', 'payouts', 'recons', 'accounts', 'acctx', 'hrpay', 'payitems', 'payroll', 'bank', 'rules', 'lockedbin'];
 const COLS = [...OPEN_COLS, ...LOCKED_COLS];
 const isLocked = c => LOCKED_COLS.includes(c);
-const SETTINGS_KEYS = ['company', 'platforms', 'pricing', 'roles', 'access', 'hr', 'docs', 'ai', 'audit', 'tax'];
+const SETTINGS_KEYS = ['company', 'platforms', 'pricing', 'roles', 'access', 'hr', 'docs', 'ai', 'audit', 'tax', 'auto', 'closing'];
 const S = { settings: Object.fromEntries(SETTINGS_KEYS.map(k => [k, null])), members: [], logDays: {}, loaded: {}, ready: {} };
 COLS.forEach(k => { S[k] = []; });
 const ui = {

@@ -5,6 +5,7 @@ Object.assign(IC, {
   home: '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M8 17h6"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5h-15z"/><path d="M10 21h4"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
   shield: '<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z"/><path d="M9 11h6M9 14.5h4"/>',
   rocket: '<path d="M12 3c3.5 2 5 5.500 5 9l-2 4H9l-2-4c0-3.500 1.500-7 5-9z"/><circle cx="12" cy="10" r="1.600"/><path d="M9 19l-1.500 2.500M15 19l1.500 2.500M12 18.500V22"/>',
   tool: '<path d="M14.500 6.500a4 4 0 0 0-5.300 5.100L4 16.800V20h3.200l5.200-5.200a4 4 0 0 0 5.100-5.300L15 12l-3-3z"/>',
@@ -43,7 +44,7 @@ const MODULES = [
   { k: 'support', l: 'Customer help desk', i: 'life', g: 'Customers' },
   { k: 'd2c', l: 'Repeat buyers', i: 'heart', g: 'Customers' },
   { k: 'finance', l: 'Money', i: 'rupee', g: 'Money' },
-  { k: 'recon', l: 'Match a payment file', i: 'repeat', g: 'Money' },
+  { k: 'recon', l: 'Auto-match', i: 'repeat', g: 'Money' },
   { k: 'reports', l: 'Reports', i: 'chart', g: 'Money' },
   { k: 'chat', l: 'Team chat & tasks', i: 'chat', g: 'Team' },
   { k: 'hr', l: 'People, attendance & pay', i: 'users', g: 'Team' },
@@ -121,7 +122,7 @@ const CLAIM_COND = [['good', 'Good, can sell again'], ['damaged', 'Damaged'], ['
 const CLAIM_STATUS = [['none', 'No claim needed'], ['to_file', 'To file'], ['filed', 'Filed, waiting'], ['approved', 'Approved'], ['paid', 'Money received'], ['rejected', 'Rejected']];
 const ACCT_TYPES = [['bank', 'Bank account'], ['cash', 'Cash box'], ['wallet', 'Wallet / gateway'], ['card', 'Credit card / overdraft']];
 const TX_TYPES = [['in', 'Money in'], ['out', 'Money out'], ['transfer', 'Transfer to another account']];
-const TX_CATS = ['Owner’s money in', 'Owner’s money out', 'Loan received', 'Loan principal repaid', 'GST paid', 'TDS / income tax paid', 'PF, ESI or PT paid', 'Tax refund', 'Deposit paid', 'Deposit returned', 'Bank interest', 'Other'];
+const TX_CATS = ['Owner’s money in', 'Owner’s money out', 'Loan received', 'Loan principal repaid', 'GST paid', 'TDS / income tax paid', 'PF, ESI or PT paid', 'Tax refund', 'Deposit paid', 'Deposit returned', 'Bank interest', 'Courier charges already counted on orders', 'Other'];
 const OFFER_TYPES = [['discount', 'Price discount'], ['coupon', 'Coupon code'], ['deal', 'Lightning / daily deal'], ['bundle', 'Bundle / combo'], ['freebie', 'Free gift or shipping']];
 const EMP_STATUS = [['candidate', 'Candidate'], ['offered', 'Offer sent'], ['onboarding', 'Joining'], ['active', 'Working'], ['notice', 'On notice'], ['exited', 'Left']];
 const EMP_TYPES = ['Full time', 'Part time', 'Intern', 'Contract', 'Daily wage'];

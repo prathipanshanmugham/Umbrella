@@ -139,7 +139,7 @@ function orderLines() {
     for (const o of S.orders) {
       if (o.status === 'quote' || !o.date) continue; const M = orderMath(o); const shipped = SHIPPED_ST.includes(o.status); const book = o.shippedOn || o.date; const wh = whOfRec(o); const cust = o.customerId ? custOf(o.customerId) : null;
       for (const x of M.lines) {
-        const uq = useQty(x.l); const kit = kitOf(x.p); const uses = !x.p ? [] : kit.length ? kit.map(k => [k.productId, N(k.qty) * uq]) : (x.p.madeToOrder && !N(x.p.openingStock) && !hasMoves(x.l.productId)) ? [] : [[x.l.productId, uq]];
+        const uq = useQty(x.l); const kit = kitOf(x.p); const uses = !x.p || o.noStock ? [] : kit.length ? kit.map(k => [k.productId, N(k.qty) * uq]) : (x.p.madeToOrder && !N(x.p.openingStock) && !hasMoves(x.l.productId)) ? [] : [[x.l.productId, uq]];
         out.push({ id: o.id + ':' + x.i, orderId: o.id, i: x.i, o, l: x.l, p: x.p, productId: x.l.productId, brandId: (x.p && x.p.brandId) || o.brandId || '', platform: o.channel || 'direct', date: o.date, bookDate: book, qty: x.q, uses, unitPrice: x.q ? x.gross / x.q : 0, gross: x.gross, taxable: x.taxable, g: x.g, gst: x.gst, share: M.total ? x.gross / M.total : 1 / M.lines.length, status: o.status, shipped, orderRef: o.no || '', customerId: o.customerId || null, customerName: o.customerName || (cust && cust.name) || '', warehouseId: wh, shipState: o.state || (cust && cust.state) || '', shipCountry: o.country || 'India', city: o.city || (cust && cust.city) || '' });
       }
     }
@@ -201,15 +201,21 @@ function returnFin(x) {
 }
 /* what the marketplace really paid, added up over all its statements */
 const settleParts = o => Object.values((o.settle && o.settle.parts) || {}).filter(Boolean);
-const settledNet = o => r2(sum(settleParts(o), p => p.net));
-const isSettled = o => settleParts(o).length > 0;
+const payParts = o => settleParts(o).filter(p => p.k !== 'ship');   // k 'ship' is the courier's bill for the parcel: a cost, not a payment
+const settledNet = o => r2(sum(payParts(o), p => p.net));
+const isSettled = o => payParts(o).length > 0;
+/* how much too little they paid: as judged when the file was matched, or against the fee card */
+const paidShort = o => { const ps = payParts(o); if (!ps.length) return 0; const l = ps.filter(p => filled(p.sh)).sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1)[0]; if (l) return N(l.sh); const e = expectedNet(o), n = settledNet(o); return e - n > Math.max(2, Math.abs(e) * 0.01) ? r2(e - n) : 0; };
 const returnsIn = oid => memo('retby', () => { const m = Object.create(null); for (const x of returnRows()) if (x.line) (m[x.line.orderId] = m[x.line.orderId] || []).push(x); return m; })[oid] || [];
 function actualFees(o) {   // real fees for the whole order without GST, or null while we have to estimate
   return memoRec('act', o, () => {
-    if (filled(o.actualFees)) return N(o.actualFees); const parts = settleParts(o); if (!parts.length) return null; const card = cardAt(PL(o.channel), o.date), fg = feeGst(card); const rets = returnsIn(o.id);
+    if (filled(o.actualFees)) return N(o.actualFees); const parts = payParts(o), ship = settleParts(o).filter(p => p.k === 'ship'), shipped = -sum(ship, p => p.net); const card = cardAt(PL(o.channel), o.date), fg = feeGst(card); const rets = returnsIn(o.id), est = k => sum(linesOf(o.id), l => feesEst(l)[k]);
+    if (!parts.length) return ship.length ? est('commission') + est('closing') + est('collection') + shipped / (1 + fg) : null;   // the courier has billed, the money is still on its way
+    /* a gateway or a courier's cash says nothing about shipping: take the courier's own bill, or the fee card until it comes */
+    const own = parts.some(p => p.k === 'pay'), extra = own ? (ship.length ? shipped : est('shipping') * (1 + fg)) : 0;
     const lastPaid = parts.reduce((m, p) => (p.date || '') > m ? p.date : m, ''); if (rets.length && !parts.some(p => N(p.net) < 0) && rets.some(x => x.date > lastPaid)) return null;   // the refund has not been taken back yet
     if (parts.every(p => filled(p.fees)) && sum(parts, p => p.fees) > 0) return sum(parts, p => p.fees) / (1 + fg);
-    const keptTax = sum(linesOf(o.id), l => l.taxable) - sum(rets, x => x.line.taxable * x.f), kept = sum(linesOf(o.id), l => l.gross) - sum(rets, x => x.line.gross * x.f); const inc = kept - keptTax * (N(card.tcs) + N(card.tds)) / 100 - settledNet(o); return inc >= 0 ? inc / (1 + fg) : null;
+    const keptTax = sum(linesOf(o.id), l => l.taxable) - sum(rets, x => x.line.taxable * x.f), kept = sum(linesOf(o.id), l => l.gross) - sum(rets, x => x.line.gross * x.f); const inc = kept - keptTax * (N(card.tcs) + N(card.tds)) / 100 - settledNet(o) + extra; return inc >= -0.5 ? Math.max(0, inc) / (1 + fg) : null;
   });
 }
 /* bank money to expect for an order as it stands today, from the rate card */
@@ -390,15 +396,15 @@ const billDue = b => Math.max(0, r2(N(b.amount) + N(b.gst) - N(billPaid()[b.id])
 /* ---------- bank & cash ---------- */
 function ledgerRows() {   // every rupee that moved through an account we track
   return memo('ledger', () => {
-    const out = []; const push = (date, acct, amt, lbl, sub, act, kind) => { if (acct && date) out.push({ date, acct, amt: r2(amt), lbl, sub: sub || '', act, kind }); };
-    for (const t of S.acctx) { if (t.type === 'transfer') { push(t.date, t.accountId, -N(t.amount), 'Transfer out', (acctOf(t.toAccountId) || {}).name, 'open:acctx:' + t.id, 'transfer'); push(t.date, t.toAccountId, N(t.amount), 'Transfer in', (acctOf(t.accountId) || {}).name, 'open:acctx:' + t.id, 'transfer'); } else push(t.date, t.accountId, (t.type === 'in' ? 1 : -1) * N(t.amount), t.note || t.category || (t.type === 'in' ? 'Money in' : 'Money out'), t.category, 'open:acctx:' + t.id, t.type); }
-    for (const p of S.payouts) push(p.date, p.accountId, N(p.amount), 'Payout from ' + PL(p.platform).name, p.ref, 'open:payout:' + p.id, 'payout');
-    for (const e of S.expenses) push(e.paidOn || e.date, e.accountId, -(N(e.amount) + N(e.gst)), e.category || 'Expense', e.vendor || e.note, 'open:expense:' + e.id, 'expense');
-    for (const o of S.orders) for (const p of (o.payments || [])) push(p.date, p.accountId, N(p.amount), 'Order ' + (o.no || ''), p.ref || p.mode, 'open:order:' + o.id, 'order');
-    for (const r of S.returns) if (N(r.refund)) push(r.refundOn || r.date, r.refundAcct, -N(r.refund), 'Refund ' + (r.orderNo || ''), '', 'open:return:' + r.id, 'refund');
-    for (const v of S.vendorpay) push(v.date, v.accountId, -N(v.amount), 'Paid ' + ((supOf(v.supplierId) || {}).name || 'supplier'), v.ref, 'open:vendorpay:' + v.id, 'supplier');
-    for (const p of S.payroll) if (p.paidOn) push(p.paidOn, p.accountId, -N(p.net), 'Salary ' + ((empOf(p.employeeId) || {}).name || ''), monthLabel(p.month), 'go:payroll', 'salary');
-    for (const a of S.assets) { if (a.accountId) push(a.purchaseDate, a.accountId, -(N(a.cost) + N(a.gst)), 'Bought ' + a.name, a.tag, 'open:asset:' + a.id, 'asset'); if (a.status === 'disposed' && N(a.disposalValue) && a.disposalAcct) push(a.disposedOn, a.disposalAcct, N(a.disposalValue), 'Sold ' + a.name, a.tag, 'open:asset:' + a.id, 'asset'); }
+    const out = []; const push = (date, acct, amt, lbl, sub, act, kind, k, x) => { if (acct && date) out.push({ date, acct, amt: r2(amt), lbl, sub: sub || '', act, kind, k, ...(x || {}) }); };   // k: its own name, so a bank line can point at it
+    for (const t of S.acctx) { if (t.type === 'transfer') { push(t.date, t.accountId, -N(t.amount), 'Transfer out', (acctOf(t.toAccountId) || {}).name, 'open:acctx:' + t.id, 'transfer', `acctx:${t.id}:${t.accountId}`, { ref: t.ref, who: t.note }); push(t.date, t.toAccountId, N(t.amount), 'Transfer in', (acctOf(t.accountId) || {}).name, 'open:acctx:' + t.id, 'transfer', `acctx:${t.id}:${t.toAccountId}`, { ref: t.ref, who: t.note }); } else push(t.date, t.accountId, (t.type === 'in' ? 1 : -1) * N(t.amount), t.note || t.category || (t.type === 'in' ? 'Money in' : 'Money out'), t.category, 'open:acctx:' + t.id, t.type, `acctx:${t.id}:${t.accountId}`, { ref: t.ref, who: t.note }); }
+    for (const p of S.payouts) push(p.date, p.accountId, N(p.amount), 'Payout from ' + PL(p.platform).name, p.ref, 'open:payout:' + p.id, 'payout', 'payouts:' + p.id, { ref: p.ref, plat: p.platform });
+    for (const e of S.expenses) push(e.paidOn || e.date, e.accountId, -(N(e.amount) + N(e.gst)), e.category || 'Expense', e.vendor || e.note, 'open:expense:' + e.id, 'expense', 'expenses:' + e.id, { ref: e.ref, who: [e.vendor, e.note].filter(Boolean).join(' ') });
+    for (const o of S.orders) for (const p of (o.payments || [])) push(p.date, p.accountId, N(p.amount), 'Order ' + (o.no || ''), p.ref || p.mode, 'open:order:' + o.id, 'order', `orders:${o.id}:${p.id || p.date + N(p.amount)}`, { ref: p.ref, who: o.customerName });
+    for (const r of S.returns) if (N(r.refund)) push(r.refundOn || r.date, r.refundAcct, -N(r.refund), 'Refund ' + (r.orderNo || ''), '', 'open:return:' + r.id, 'refund', 'returns:' + r.id, { who: r.orderNo });
+    for (const v of S.vendorpay) push(v.date, v.accountId, -N(v.amount), 'Paid ' + ((supOf(v.supplierId) || {}).name || 'supplier'), v.ref, 'open:vendorpay:' + v.id, 'supplier', 'vendorpay:' + v.id, { ref: v.ref, who: (supOf(v.supplierId) || {}).name });
+    for (const p of S.payroll) if (p.paidOn) push(p.paidOn, p.accountId, -N(p.net), 'Salary ' + ((empOf(p.employeeId) || {}).name || ''), monthLabel(p.month), 'go:payroll', 'salary', 'payroll:' + p.id, { who: (empOf(p.employeeId) || {}).name });
+    for (const a of S.assets) { if (a.accountId) push(a.purchaseDate, a.accountId, -(N(a.cost) + N(a.gst)), 'Bought ' + a.name, a.tag, 'open:asset:' + a.id, 'asset', 'assets:' + a.id, { ref: a.invoice, who: a.vendor }); if (a.status === 'disposed' && N(a.disposalValue) && a.disposalAcct) push(a.disposedOn, a.disposalAcct, N(a.disposalValue), 'Sold ' + a.name, a.tag, 'open:asset:' + a.id, 'asset', 'assets:' + a.id + ':sold', { who: a.name }); }
     return out;
   });
 }
@@ -410,7 +416,7 @@ function acctBalances(upTo = '9999-12-31') {
 function platformDues() {
   return memo('dues:' + ui.brand + ':' + (ui.viewAs || ''), () => {
     const out = {}; const T = TODAY(); const at = k => out[k] || (out[k] = { k, way: 0, wayN: 0, soon: 0, soonN: 0, due: 0, dueN: 0, paid: 0, settled: 0, received: 0, short: 0, shortN: 0, opening: brandAll() ? N(PL(k).openingBalance) : 0 });
-    for (const o of S.orders) { if (isCredit(o.channel)) continue; if (!SHIPPED_ST.includes(o.status) || !orderInScope(o)) continue; const x = at(o.channel); if (isSettled(o)) { const n = settledNet(o); x.settled += n; const e = expectedNet(o); if (e - n > Math.max(2, Math.abs(e) * 0.01)) { x.short += e - n; x.shortN++; } continue; } const e = expectedNet(o); if (o.status === 'transit') { x.way += e; x.wayN++; } else { const d = addDays(o.deliveredOn || addDays(o.shippedOn || o.date, 5), N(PL(o.channel).payDays) || 7); if (d <= T) { x.due += e; x.dueN++; } else { x.soon += e; x.soonN++; } } }
+    for (const o of S.orders) { if (isCredit(o.channel)) continue; if (!SHIPPED_ST.includes(o.status) || !orderInScope(o)) continue; const x = at(o.channel); if (isSettled(o)) { x.settled += settledNet(o); const s = paidShort(o); if (s) { x.short += s; x.shortN++; } continue; } const e = expectedNet(o); if (o.status === 'transit') { x.way += e; x.wayN++; } else { const d = addDays(o.deliveredOn || addDays(o.shippedOn || o.date, 5), N(PL(o.channel).payDays) || 7); if (d <= T) { x.due += e; x.dueN++; } else { x.soon += e; x.soonN++; } } }
     if (brandAll()) for (const p of S.payouts) at(p.platform).received += N(p.amount); if (brandAll()) for (const p of platforms()) if (N(p.openingBalance)) at(p.key); return Object.values(out);
   });
 }

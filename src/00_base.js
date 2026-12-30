@@ -29,6 +29,7 @@ const addMonths = (s, n) => { const d = parseD(s); return ymd(new Date(d.getFull
 const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
 const fmtD = s => s ? parseD(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const fmtDs = s => s ? parseD(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—';
+const fmtSpan = (a, b) => !b || a === b ? fmtDs(a) : fmtDs(a) + ' – ' + fmtDs(b);
 const fmtT = iso => { const d = new Date(iso); return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); };
 const monthLabel = k => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }); };
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);
