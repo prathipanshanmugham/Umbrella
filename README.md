@@ -2,7 +2,9 @@
 
 The back office of Umbrella Fashion Company: orders, packing with video proof, products, stock, brands, customers, money and team, for 15 brands across marketplaces and direct sales. Version 13.2, December 2026.
 
-This branch holds the program only. Orders, prices, salaries and passwords are never in here: they stay in the database on the server. (The public website is on the branch `main`.)
+This is the program only. Orders, prices, salaries and passwords are never in here: they stay in the database on the server.
+
+It lives on the branch `erp`, and the server takes its updates from there. The branch `main` holds the public website, and a copy of this program in its folder `erp`, renewed with every version.
 
 ## Put it on your server
 
@@ -43,6 +45,6 @@ Afterwards the server knows the command `umbrella-erp`: `status`, `update`, `res
    tests/all.sh
    ```
    The tests with videos need `ffmpeg`.
-4. Commit and push to the branch `erp`. On the server run `umbrella-erp update`. Open pages load the new version by themselves, with the half-typed form still in place.
+4. Commit and push to the branch `erp`, not to the copy in `main`. On the server run `umbrella-erp update`. Open pages load the new version by themselves, with the half-typed form still in place.
 
 The same page also runs inside Claude, where Claude looks after signing in, storage and AI. `src/78_server.js` holds the parts that exist only on the own server.
