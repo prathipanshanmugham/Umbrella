@@ -116,7 +116,7 @@ function render() {
     renderSide(); renderTop(); renderBar(); const v = $('#view'); if (MODE === 'connecting') return; let html;
     if (!SUBS.every(k => S.loaded[k])) html = `<div class="loading"><div class="spin"></div>Loading your records…</div>`;
     else if (isSuspended()) html = `<div class="empty big"><h3>Your access is paused</h3><p>Ask ${esc(ownerName())} to switch it on again under Settings → Logins & roles.</p>${HOSTED ? btn('Sign out', 'logout') : ''}</div>`;
-    else if (isWaiting()) html = `<div class="empty big"><span class="mark lg"></span><h3>Almost there</h3><p>You ${HOSTED ? 'are signed in' : 'have opened the ERP'}, but nobody has given you a role yet. ${esc(ownerName().replace(/^the /, 'The '))} can do it under <b>Settings → Logins & roles</b>. This page changes by itself when it is done.</p>${HOSTED ? btn('Sign out', 'logout') : ''}</div>`;
+    else if (isWaiting()) html = `<div class="empty big">${MARK}<h3>Almost there</h3><p>You ${HOSTED ? 'are signed in' : 'have opened the ERP'}, but nobody has given you a role yet. ${esc(ownerName().replace(/^the /, 'The '))} can do it under <b>Settings → Logins & roles</b>. This page changes by itself when it is done.</p>${HOSTED ? btn('Sign out', 'logout') : ''}</div>`;
     else { if (!canPage(ui.view)) ui.view = canPage('dashboard') ? 'dashboard' : (PAGES.find(canPage) || PAGE.dashboard).k; html = banners() + V[ui.view](); }
     const keep = {}; $$('[data-keep]', v).forEach(e => { keep[e.dataset.keep] = [e.scrollLeft, e.scrollTop]; }); $$('.tw[id]', v).forEach(e => { if (e.scrollLeft) keep['#' + e.id] = [e.scrollLeft, 0]; });
     const ae = document.activeElement; const fid = ae && ae.id && v.contains(ae) ? ae.id : null; let sel = null; try { if (fid && typeof ae.selectionStart === 'number') sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) { }
@@ -158,7 +158,7 @@ function navBadges() {
 const waitingPeople = () => S.members.filter(m => !isOwnerId(m.id) && !accessOf(m.id));
 function renderSide() {
   const cur = curSpace(); const bs = navBadges(); const sp = MODE === 'connecting' || isWaiting() ? [] : visibleSpaces(); const cnt = k => spacePages(k).reduce((t, p) => t + (bs[p.k] || 0), 0);
-  const html = `<a class="logo" data-act="go:dashboard" href="#dashboard" aria-label="Umbrella Fashion Company"><span class="mark"></span><span class="wm"><b>UMBRELLA</b><small>FASHION COMPANY</small></span></a>
+  const html = `<a class="logo" data-act="go:dashboard" href="#dashboard" aria-label="Umbrella Fashion Company">${MARK}<span class="wm"><b>UMBRELLA</b><small>FASHION COMPANY</small></span></a>
   <nav class="snav" data-keep="snav" aria-label="Main">${sp.map(s => { const on = s.k === cur.k; return `<div class="sg${on ? ' on' : ''}" data-sp="${s.k}"><button class="sg-h" data-act="space:${s.k}" aria-expanded="${on}"><span class="sic">${icon(s.i)}</span><span>${esc(s.l)}</span>${!on ? badge(cnt(s.k)) : ''}</button>${on ? `<div class="sg-p">${spacePages(s.k).map(p => `<button data-act="go:${p.k}"${ui.view === p.k ? ' aria-current="page"' : ''}>${esc(p.l)}${badge(bs[p.k])}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</nav>
   <div class="sfoot">${MODE === 'connecting' ? '' : `<button class="me" data-act="account">${personAv(ME.id)}<span><b>${esc(ME.name || personName(ME.id) || 'Me')}</b><small>${esc(roleLabel(myRole()))}</small></span></button><button class="btn icon ghost" data-act="themecycle" title="Light or dark" aria-label="Light or dark">${icon(ui.theme === 'dark' ? 'moon' : 'sun')}</button>`}</div>`;
   if (html !== lastSide) { const el = $('#side'); const t = $('.snav', el); const y = t ? t.scrollTop : 0; el.innerHTML = html; lastSide = html; const n = $('.snav', el); if (n) n.scrollTop = y; }
@@ -166,7 +166,7 @@ function renderSide() {
 
 /* ---------- top bar ---------- */
 function renderTop() {
-  if (MODE === 'connecting') { if (lastTop !== 'c') { $('#top').innerHTML = `<div class="tt"><span class="mark"></span><b>Umbrella Fashion ERP</b></div>`; lastTop = 'c'; } return; }
+  if (MODE === 'connecting') { if (lastTop !== 'c') { $('#top').innerHTML = `<div class="tt">${MARK}<b>Umbrella Fashion ERP</b></div>`; lastTop = 'c'; } return; }
   const pg = PAGE[ui.view] || PAGE.dashboard, sp = curSpace(), pages = spacePages(sp.k), bs = navBadges(), n = isWaiting() ? 0 : todoCount();
   const html = `<div class="tbar" data-sp="${sp.k}"><button class="tt" data-act="menu" aria-label="All pages"><span class="tic">${icon(pg.i || sp.i)}</span><b${pg.l.length > 17 ? ' class="lg"' : ''}>${esc(pg.k === 'dashboard' ? 'Today' : pg.l)}</b></button><div class="crumb"><button data-act="space:${sp.k}">${esc(sp.l)}</button>${icon('right')}<b>${esc(pg.l)}</b></div>
   <button class="cmdbtn" data-act="cmd" aria-label="Search or do anything">${icon('search')}<span>Search or do anything</span><kbd>/</kbd></button><span id="saving" hidden>Saving…</span>

@@ -32,7 +32,7 @@ from erp_accounts import Accounts, norm_login                     # noqa: E402
 from erp_files import PIECE, Files                                # noqa: E402
 from erp_store import Bad, Store, dumps, loads                    # noqa: E402
 
-VERSION = '12.1'
+VERSION = '12.2'
 JS, CSS_FONTS = 'text/javascript; charset=utf-8', 'https://fonts.googleapis.com'
 LIBS = ('zxing.js', 'html2canvas.js', 'jspdf.js')
 COMMON = [('X-Content-Type-Options', 'nosniff'), ('Referrer-Policy', 'same-origin'), ('X-Robots-Tag', 'noindex, nofollow'), ('Cross-Origin-Opener-Policy', 'same-origin')]
@@ -187,7 +187,7 @@ class App:
             if n.endswith('.py'):
                 code.update(read_file(n))
         self.build = code.hexdigest()[:10]
-        head = ('<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">'
+        head = ('<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="icon" type="image/svg+xml" sizes="any" href="/icon.svg?v=2"><link rel="apple-touch-icon" href="/icon-192.png?v=2">'
                 '<meta name="theme-color" content="#FAF8F6"><meta name="apple-mobile-web-app-title" content="Umbrella ERP"><script src="/bridge.js?v=%s"></script>\n' % self.build)
         assert '<title>' in page
         page = page.replace('<title>', head + '<title>', 1)
@@ -198,7 +198,7 @@ class App:
         rights = ('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()')
         forever = 'public, max-age=31536000, immutable'
         manifest = {'name': 'Umbrella Fashion ERP', 'short_name': 'Umbrella ERP', 'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': '#FAF8F6', 'theme_color': '#FAF8F6',
-                    'icons': [{'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}, {'src': '/icon-mask.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
+                    'icons': [{'src': '/icon-192.png?v=2', 'sizes': '192x192', 'type': 'image/png'}, {'src': '/icon-512.png?v=2', 'sizes': '512x512', 'type': 'image/png'}, {'src': '/icon-mask.png?v=2', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
         out = {
             '/': Asset(page, 'text/html; charset=utf-8', [('Content-Security-Policy', csp), rights]),
             '/bridge.js': Asset(bridge, JS), '/door.js': Asset(door_js, JS),
@@ -209,8 +209,8 @@ class App:
         out['/join'] = out['/setup'] = out['/login']
         for n in LIBS:
             out['/lib/' + n] = Asset(read_file('lib', n), JS, cache=forever)
-        for n in ('icon-192.png', 'icon-512.png', 'icon-mask.png', 'mark.png'):
-            out['/' + n] = Asset(read_file('img', n), 'image/png', cache='public, max-age=604800')
+        for n in ('icon-192.png', 'icon-512.png', 'icon-mask.png', 'icon.svg'):
+            out['/' + n] = Asset(read_file('img', n), 'image/svg+xml' if n.endswith('.svg') else 'image/png', cache='public, max-age=604800')
         out['/favicon.ico'] = out['/icon-192.png']
         return out
 

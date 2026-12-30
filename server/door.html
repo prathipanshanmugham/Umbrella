@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Umbrella Fashion ERP</title>
-<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#FAF8F6">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="icon" type="image/svg+xml" sizes="any" href="/icon.svg?v=2"><link rel="apple-touch-icon" href="/icon-192.png?v=2"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#FAF8F6">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Jost:wght@500;600&display=swap">
 <style>
@@ -11,12 +11,12 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(320px,5fr) 7fr;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
 .side{position:relative;overflow:hidden;background:var(--panel);color:#fff;padding:44px 40px;display:flex;flex-direction:column;justify-content:flex-end}
-.side i{position:absolute;width:min(62vw,860px);aspect-ratio:1;right:-34%;top:-16%;background:var(--blade);-webkit-mask:url(/mark.png) center/contain no-repeat;mask:url(/mark.png) center/contain no-repeat}
+.side .blade{position:absolute;width:86%;left:7%;top:15%;height:auto;fill:var(--blade)}.blade .mh{fill:none;stroke:var(--blade);stroke-linecap:round}
 .side p{position:relative;margin:0;max-width:18ch;font:500 34px/1.18 var(--display);text-wrap:balance}
 main{display:grid;place-items:center;padding:40px 24px calc(40px + env(safe-area-inset-bottom,0px))}
 .in{width:100%;max-width:380px}
 .logo{display:flex;align-items:center;gap:13px;margin:0 0 44px}
-.logo i{width:42px;height:42px;background:var(--accent);-webkit-mask:url(/mark.png) center/contain no-repeat;mask:url(/mark.png) center/contain no-repeat;flex:none}
+.mark{display:block;flex:none;width:62px;height:auto;aspect-ratio:572/398.5;fill:var(--ink)}.mark .mk{fill:var(--accent)}.mark .mh{fill:none;stroke:var(--ink);stroke-linecap:round}
 .logo b{display:block;font:600 18px/1 var(--display);letter-spacing:.17em}.logo small{display:block;margin-top:6px;font-size:10px;letter-spacing:.2em;color:var(--muted)}
 h1{margin:0 0 6px;font:600 30px/1.15 var(--display);text-wrap:balance}
 .sub{margin:0 0 26px;color:var(--ink-2)}
@@ -32,9 +32,9 @@ h1{margin:0 0 6px;font:600 30px/1.15 var(--display);text-wrap:balance}
 @media (max-width:820px){body{display:block}.side{display:none}main{place-items:start center;padding-top:calc(48px + env(safe-area-inset-top,0px))}.logo{margin-bottom:36px}}
 </style></head>
 <body>
-<div class="side" aria-hidden="true"><i></i><p>Every order, every brand, every rupee in one place.</p></div>
+<div class="side" aria-hidden="true"><svg class="blade" viewBox="34 24 572 387.5" aria-hidden="true"><path class="mk" d="M313.5 318.0L34.0 318.0Q90.9 281.7 47.4 231.5ZM308.6 312.2L48.6 227.7Q113.3 212.7 87.4 151.5ZM311.0 309.0L89.8 148.3Q156.0 154.0 150.3 87.8ZM314.2 306.6L153.5 85.4Q214.7 111.3 229.7 46.6ZM318.0 305.4L233.5 45.4Q283.7 88.9 318.0 32.0ZM322.0 305.4L322.0 32.0Q356.3 88.9 406.5 45.4ZM325.8 306.6L410.3 46.6Q425.3 111.3 486.5 85.4ZM329.0 309.0L489.7 87.8Q484.0 154.0 550.2 148.3ZM331.4 312.2L552.6 151.5Q526.7 212.7 591.4 227.7ZM326.5 318.0L592.6 231.5Q549.1 281.7 606.0 318.0Z"/><path class="mh" stroke-width="7" d="M320 318V382a26 26 0 0 0 52 0v-10"/><circle cx="320" cy="318" r="7"/><circle cx="320" cy="29" r="5"/></svg><p>Every order, every brand, every rupee in one place.</p></div>
 <main><div class="in">
-  <div class="logo"><i></i><span><b>UMBRELLA</b><small>FASHION COMPANY</small></span></div>
+  <div class="logo"><svg class="mark" viewBox="34 19 572 398.5" aria-hidden="true"><path class="mk" d="M305.4 318.0L34.0 318.0Q90.9 281.7 46.6 233.9ZM294.4 304.9L49.4 225.3Q113.3 212.7 86.0 153.5ZM299.7 297.7L91.3 146.3Q156.0 154.0 148.3 89.3ZM306.9 292.4L155.5 84.0Q214.7 111.3 227.3 47.4ZM315.5 289.6L235.9 44.6Q283.7 88.9 315.5 32.0ZM324.5 289.6L324.5 32.0Q356.3 88.9 404.1 44.6ZM333.1 292.4L412.7 47.4Q425.3 111.3 484.5 84.0ZM340.3 297.7L491.7 89.3Q484.0 154.0 548.7 146.3ZM345.6 304.9L554.0 153.5Q526.7 212.7 590.6 225.3ZM334.6 318.0L593.4 233.9Q549.1 281.7 606.0 318.0Z"/><path class="mh" stroke-width="15" d="M320 318V380a30 30 0 0 0 60 0v-8"/><circle cx="320" cy="318" r="14"/><circle cx="320" cy="29" r="10"/></svg><span><b>UMBRELLA</b><small>FASHION COMPANY</small></span></div>
   <div id="box"><h1>One moment…</h1><noscript><p class="err">Please switch JavaScript on to use the ERP.</p></noscript></div>
 </div></main>
 <script src="/door.js?v=@@V@@"></script>

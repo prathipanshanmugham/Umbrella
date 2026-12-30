@@ -46,8 +46,9 @@ small{font-size:12px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .view:focus{outline:none}
 svg[aria-hidden]{width:18px;height:18px;flex:none}
-.mark{display:block;flex:none;width:34px;height:34px;background:var(--mark);-webkit-mask:url("@@MARK@@") center/contain no-repeat;mask:url("@@MARK@@") center/contain no-repeat}
-.mark.lg{width:64px;height:64px;margin:0 auto 14px}
+.mark{display:block;flex:none;width:50px;height:auto;aspect-ratio:572/398.5;fill:var(--ink)}.mark .mk{fill:var(--mark)}.mark .mh{fill:none;stroke:var(--ink);stroke-linecap:round}
+.logo .mark{width:52px;height:auto}.empty .mark{width:104px;height:auto;margin:0 auto 16px}.tt .mark{width:44px;height:auto}
+.empty.big{font:400 15px/1.5 var(--f-body)}
 
 /* ---------- frame ---------- */
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
